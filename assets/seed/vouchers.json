@@ -1,0 +1,6 @@
+[
+  {"id":"demo-fixed","code":"DEMO20","type":"fixed","value":20000,"minimum":100000,"maximum":20000,"starts":"2020-01-01T00:00:00Z","ends":"2099-12-31T23:59:59Z"},
+  {"id":"demo-percent","code":"HEMAT10","type":"percent","value":10,"minimum":50000,"maximum":30000,"starts":"2020-01-01T00:00:00Z","ends":"2099-12-31T23:59:59Z"},
+  {"id":"demo-shipping","code":"ONGKIR","type":"shipping","value":0,"minimum":75000,"maximum":25000,"starts":"2020-01-01T00:00:00Z","ends":"2099-12-31T23:59:59Z"},
+  {"id":"demo-expired","code":"LAMA","type":"fixed","value":10000,"minimum":0,"maximum":10000,"starts":"2020-01-01T00:00:00Z","ends":"2020-12-31T23:59:59Z"}
+]

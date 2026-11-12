@@ -1,0 +1,127 @@
+[
+  {
+    "id": "demo-bag",
+    "storeId": "demo-store-a",
+    "store": {
+      "id": "demo-store-a",
+      "name": "Studio Demo",
+      "description": "Toko placeholder untuk latihan pengujian. Seluruh barang adalah data demo.",
+      "logo": "assets/images/placeholder.png",
+      "city": "Bandung"
+    },
+    "name": "Tas harian — Demo",
+    "description": "Tas kanvas ringan untuk menemani aktivitas sehari-hari. Kantong luas, tali nyaman, dan desain sederhana. Produk placeholder; tidak dijual sungguhan.",
+    "categoryId": "daily",
+    "images": [
+      "assets/images/bag.png",
+      "assets/images/bag_detail.png"
+    ],
+    "price": 89000,
+    "stock": 0,
+    "variants": [
+      {
+        "id": "sand",
+        "attributes": {
+          "warna": "Pasir"
+        },
+        "price": 89000,
+        "stock": 12
+      },
+      {
+        "id": "olive",
+        "attributes": {
+          "warna": "Zaitun"
+        },
+        "price": 99000,
+        "stock": 5
+      },
+      {
+        "id": "black",
+        "attributes": {
+          "warna": "Hitam"
+        },
+        "price": 99000,
+        "stock": 0
+      }
+    ]
+  },
+  {
+    "id": "demo-audio",
+    "storeId": "demo-store-b",
+    "store": {
+      "id": "demo-store-b",
+      "name": "Ruang Demo",
+      "description": "Toko contoh kedua untuk menguji checkout banyak toko dan ongkir terpisah.",
+      "logo": "assets/images/placeholder.png",
+      "city": "Jakarta"
+    },
+    "name": "Headphone nirkabel — Demo",
+    "description": "Headphone contoh dengan bantalan lembut dan bentuk minimal. Seluruh spesifikasi dan transaksi adalah simulasi pengujian.",
+    "categoryId": "tech",
+    "images": [
+      "assets/images/audio.png"
+    ],
+    "price": 249000,
+    "stock": 8,
+    "variants": []
+  },
+  {
+    "id": "demo-cup",
+    "storeId": "demo-store-b",
+    "store": {
+      "id": "demo-store-b",
+      "name": "Ruang Demo",
+      "description": "Toko contoh kedua untuk menguji checkout banyak toko dan ongkir terpisah.",
+      "logo": "assets/images/placeholder.png",
+      "city": "Jakarta"
+    },
+    "name": "Cangkir keramik — Demo",
+    "description": "Cangkir keramik untuk sudut kerja yang lebih hangat. Data contoh lokal, bukan produk nyata.",
+    "categoryId": "home",
+    "images": [
+      "assets/images/cup.png"
+    ],
+    "price": 65000,
+    "stock": 0,
+    "variants": [
+      {
+        "id": "cream",
+        "attributes": {
+          "warna": "Krem",
+          "ukuran": "300 ml"
+        },
+        "price": 65000,
+        "stock": 10
+      },
+      {
+        "id": "terra",
+        "attributes": {
+          "warna": "Terakota",
+          "ukuran": "400 ml"
+        },
+        "price": 75000,
+        "stock": 4
+      }
+    ]
+  },
+  {
+    "id": "demo-shirt",
+    "storeId": "demo-store-a",
+    "store": {
+      "id": "demo-store-a",
+      "name": "Studio Demo",
+      "description": "Toko placeholder untuk latihan pengujian. Seluruh barang adalah data demo.",
+      "logo": "assets/images/placeholder.png",
+      "city": "Bandung"
+    },
+    "name": "Kaos santai — Demo",
+    "description": "Kaos contoh untuk latihan skenario produk habis. Ubah stok melalui Test Lab untuk mengujinya.",
+    "categoryId": "style",
+    "images": [
+      "assets/images/shirt.png"
+    ],
+    "price": 119000,
+    "stock": 0,
+    "variants": []
+  }
+]

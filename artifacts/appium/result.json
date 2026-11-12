@@ -1,0 +1,27 @@
+{
+  "result": "passed",
+  "driver": "UiAutomator2",
+  "apkSha256": "be66aa28b10567aa97ca0dc28b1767c3d99ebf9f30a4d667c965cac850b2999c",
+  "orderId": "order-3",
+  "verifiedResourceIds": 80,
+  "locatedIds": 45,
+  "scenarios": [
+    "invalid login",
+    "login",
+    "required variant",
+    "quantity",
+    "cart",
+    "address",
+    "expired voucher",
+    "valid voucher",
+    "checkout",
+    "failed payment and retry",
+    "shipping",
+    "completion",
+    "review",
+    "restart session and history",
+    "Test Lab fixed delay",
+    "one-shot catalog error and retry",
+    "confirmed reset to seed"
+  ]
+}

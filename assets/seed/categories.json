@@ -1,0 +1,6 @@
+[
+  {"id":"daily","name":"Keseharian","icon":"bag"},
+  {"id":"tech","name":"Elektronik","icon":"headphones"},
+  {"id":"home","name":"Rumah","icon":"home"},
+  {"id":"style","name":"Gaya","icon":"shirt"}
+]

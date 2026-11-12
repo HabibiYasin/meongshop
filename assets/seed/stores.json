@@ -1,0 +1,4 @@
+[
+  {"id":"demo-store-a","name":"Studio Demo","description":"Toko placeholder untuk latihan pengujian. Seluruh barang adalah data demo.","logo":"assets/images/placeholder.png","city":"Bandung"},
+  {"id":"demo-store-b","name":"Ruang Demo","description":"Toko contoh kedua untuk menguji checkout banyak toko dan ongkir terpisah.","logo":"assets/images/placeholder.png","city":"Jakarta"}
+]
