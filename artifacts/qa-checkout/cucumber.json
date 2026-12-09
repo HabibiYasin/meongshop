@@ -1,0 +1,197 @@
+[
+  {
+    "description": "",
+    "elements": [
+      {
+        "description": "",
+        "id": "checkout-dan-penyelesaian-pesanan;checkout-menghitung-total-berdasarkan-alamat-baru-dan-voucher-valid",
+        "keyword": "Skenario",
+        "line": 9,
+        "name": "Checkout menghitung total berdasarkan alamat baru dan voucher valid",
+        "steps": [
+          {
+            "result": {
+              "status": "passed",
+              "duration": 42478142399
+            },
+            "keyword": "Before",
+            "hidden": true
+          },
+          {
+            "result": {
+              "status": "passed",
+              "duration": 6351165700
+            },
+            "arguments": [],
+            "keyword": "Dengan ",
+            "line": 6,
+            "name": "pengguna sudah masuk dengan akun demo \"normal\"",
+            "match": {
+              "location": "steps\\account.steps.mjs:7"
+            }
+          },
+          {
+            "result": {
+              "status": "passed",
+              "duration": 14828232999
+            },
+            "arguments": [],
+            "keyword": "Dengan ",
+            "line": 10,
+            "name": "pengguna membuka checkout untuk 2 unit produk demo",
+            "match": {
+              "location": "steps\\checkout.steps.mjs:3"
+            }
+          },
+          {
+            "result": {
+              "status": "passed",
+              "duration": 18004758198
+            },
+            "arguments": [],
+            "keyword": "Ketika ",
+            "line": 11,
+            "name": "pengguna menambahkan dan memilih alamat pengiriman baru",
+            "match": {
+              "location": "steps\\checkout.steps.mjs:13"
+            }
+          },
+          {
+            "result": {
+              "status": "passed",
+              "duration": 187526198
+            },
+            "arguments": [],
+            "keyword": "Maka ",
+            "line": 12,
+            "name": "checkout menampilkan nama penerima baru",
+            "match": {
+              "location": "steps\\checkout.steps.mjs:57"
+            }
+          },
+          {
+            "result": {
+              "status": "passed",
+              "duration": 7819682798
+            },
+            "arguments": [],
+            "keyword": "Ketika ",
+            "line": 13,
+            "name": "pengguna menerapkan voucher \"LAMA\"",
+            "match": {
+              "location": "steps\\checkout.steps.mjs:17"
+            }
+          },
+          {
+            "result": {
+              "status": "passed",
+              "duration": 803507799
+            },
+            "arguments": [],
+            "keyword": "Maka ",
+            "line": 14,
+            "name": "voucher ditolak dengan pesan \"Voucher sudah kedaluwarsa.\"",
+            "match": {
+              "location": "steps\\checkout.steps.mjs:61"
+            }
+          },
+          {
+            "result": {
+              "status": "passed",
+              "duration": 3495165198
+            },
+            "arguments": [],
+            "keyword": "Ketika ",
+            "line": 15,
+            "name": "pengguna memilih voucher \"DEMO20\" dari daftar",
+            "match": {
+              "location": "steps\\checkout.steps.mjs:21"
+            }
+          },
+          {
+            "result": {
+              "status": "passed",
+              "duration": 2358395998
+            },
+            "arguments": [],
+            "keyword": "Maka ",
+            "line": 16,
+            "name": "checkout menampilkan voucher aktif \"DEMO20\"",
+            "match": {
+              "location": "steps\\checkout.steps.mjs:65"
+            }
+          },
+          {
+            "result": {
+              "status": "passed",
+              "duration": 3075130599
+            },
+            "arguments": [],
+            "keyword": "Dan ",
+            "line": 17,
+            "name": "total pembayaran sesuai harga, ongkir, dan diskon",
+            "match": {
+              "location": "steps\\checkout.steps.mjs:69"
+            }
+          },
+          {
+            "result": {
+              "status": "passed",
+              "duration": 11215895300
+            },
+            "arguments": [],
+            "keyword": "Ketika ",
+            "line": 18,
+            "name": "pengguna membuat pesanan dengan metode transfer bank",
+            "match": {
+              "location": "steps\\checkout.steps.mjs:25"
+            }
+          },
+          {
+            "result": {
+              "status": "passed",
+              "duration": 127423198
+            },
+            "arguments": [],
+            "keyword": "Maka ",
+            "line": 19,
+            "name": "status pesanan adalah \"Belum bayar\"",
+            "match": {
+              "location": "steps\\checkout.steps.mjs:73"
+            }
+          },
+          {
+            "result": {
+              "status": "passed",
+              "duration": 784144499
+            },
+            "keyword": "After",
+            "hidden": true
+          }
+        ],
+        "tags": [
+          {
+            "name": "@checkout",
+            "line": 2
+          },
+          {
+            "name": "@smoke",
+            "line": 8
+          }
+        ],
+        "type": "scenario"
+      }
+    ],
+    "id": "checkout-dan-penyelesaian-pesanan",
+    "line": 3,
+    "keyword": "Fitur",
+    "name": "Checkout dan penyelesaian pesanan",
+    "tags": [
+      {
+        "name": "@checkout",
+        "line": 2
+      }
+    ],
+    "uri": "features\\checkout.feature"
+  }
+]

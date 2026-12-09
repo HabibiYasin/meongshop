@@ -8,6 +8,26 @@ HTTP server, API eksternal, rekening sungguhan, atau transaksi nyata.
 
 Credit to **Habibi Yasin**.
 
+## QA Automation
+
+Suite Appium UiAutomator2 dan Cucumber.js menguji alur Android dari login
+sampai penyelesaian pesanan. Skenario Gherkin, step definitions, dan page objects
+ada di [suite Appium](test/appium/). Lihat [bukti eksekusi checkout](docs/qa-checkout.md)
+untuk mengikuti satu skenario dari langkah Gherkin sampai hasil pemeriksaannya.
+
+[Unduh APK demo v1.0.0](https://github.com/HabibiYasin/meongshop/releases/download/v1.0.0/meongshop-v1.0.0.apk)
+untuk mencoba aplikasi. Smoke test memakai APK uji **Meongshop Appium**. Setelah
+[server Appium dan APK uji siap](#appium-cucumber-di-android), jalankan dari root repo.
+
+```powershell
+Set-Location .\test\appium
+npm.cmd run test:smoke
+```
+
+Smoke test mencakup login akun Normal dan VIP, pencarian, validasi varian,
+dan checkout dengan voucher. Tes Flutter untuk logika bisnis, SQLite, dan widget
+dibahas di [bagian pengujian](#pengujian).
+
 ## Jalankan dan build
 
 Teruji dengan Flutter **3.47.1**, Dart **3.13.1**, emulator `Medium_Phone`.
