@@ -1,4 +1,4 @@
-"""Reproducible, locally drawn placeholder artwork. No downloaded assets."""
+"""Generate demo artwork and Android launcher icons from local assets."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -39,11 +39,12 @@ for name, bg in [('bag', '#e9e7dc'), ('bag_detail', '#dbe4d6'), ('audio', '#e2e7
         d.arc((248, 165, 352, 330), 180, 360, fill='#729486', width=12)
     im.save(root / f'{name}.png', optimize=True)
 
-icon = Image.new('RGBA', (432, 432), '#167361')
-d = ImageDraw.Draw(icon)
-d.rounded_rectangle((108, 142, 324, 328), 25, outline='white', width=16)
-d.arc((165, 86, 267, 218), 180, 360, fill='white', width=16)
-d.line([(158, 284), (158, 203), (216, 256), (274, 203), (274, 284)], fill='white', width=13)
+with Image.open(root / 'Logo Black.png') as source:
+    mark = source.convert('RGBA')
+mark = mark.crop(mark.getchannel('A').getbbox())
+mark.thumbnail((288, 288), Image.Resampling.LANCZOS)
+icon = Image.new('RGBA', (432, 432), '#fff0d9')
+icon.alpha_composite(mark, ((icon.width - mark.width) // 2, (icon.height - mark.height) // 2))
 for density, size in [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)]:
     dest = root.parents[1] / 'android' / 'app' / 'src' / 'main' / 'res' / f'mipmap-{density}' / 'ic_launcher.png'
-    icon.resize((size,size), Image.Resampling.LANCZOS).save(dest)
+    icon.resize((size, size), Image.Resampling.LANCZOS).save(dest)

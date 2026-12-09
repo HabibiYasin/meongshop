@@ -1,0 +1,23 @@
+{
+  "name": "meshop-testing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "test": "cucumber-js",
+    "test:smoke": "cucumber-js --tags @smoke",
+    "test:dry": "cucumber-js --profile dry",
+    "appium:setup": "appium driver install uiautomator2@8.7.3",
+    "appium:doctor": "appium driver doctor uiautomator2",
+    "appium": "appium --address 127.0.0.1 --port 4725"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "13.3.0",
+    "appium": "3.9.0",
+    "webdriver": "9.32.0"
+  }
+}

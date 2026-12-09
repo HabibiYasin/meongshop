@@ -1,4 +1,23 @@
 [
-  {"id":"demo-store-a","name":"Studio Demo","description":"Toko placeholder untuk latihan pengujian. Seluruh barang adalah data demo.","logo":"assets/images/placeholder.png","city":"Bandung"},
-  {"id":"demo-store-b","name":"Ruang Demo","description":"Toko contoh kedua untuk menguji checkout banyak toko dan ongkir terpisah.","logo":"assets/images/placeholder.png","city":"Jakarta"}
+  {
+    "id": "spz",
+    "name": "Spizartel",
+    "description": "Toko pembuat barang elektronik",
+    "logo": "assets/images/placeholder.png",
+    "city": "Depok"
+  },
+  {
+    "id": "7k",
+    "name": "7 Kilo",
+    "description": "Toko pembuat baju",
+    "logo": "assets/images/placeholder.png",
+    "city": "Jakarta Selatan"
+  },
+  {
+    "id": "esd",
+    "name": "Eatsand",
+    "description": "Toko pembuat kendaraan",
+    "logo": "assets/images/placeholder.png",
+    "city": "Banjarmasin"
+  }
 ]

@@ -1,0 +1,166 @@
+{
+  "workbook": "templates\\Template_Produk_Toko_Meshop.xlsx",
+  "workbookSha256": "828a90cabd13b95bea761c1b948e27191590750976cb7e27794e1b2cff887cfa",
+  "products": 8,
+  "stores": 3,
+  "dataRows": 20,
+  "variants": 20,
+  "productImages": 24,
+  "placeholderStoreLogos": [
+    "spz",
+    "7k",
+    "esd"
+  ],
+  "formattingNotices": [
+    "Failed to load a conditional formatting rule. It will be discarded. Cause: expected <class 'openpyxl.worksheet.cell_range.MultiCellRange'>"
+  ],
+  "catalog": [
+    {
+      "id": "hp",
+      "storeId": "spz",
+      "variants": 2,
+      "totalStock": 6
+    },
+    {
+      "id": "kp",
+      "storeId": "spz",
+      "variants": 2,
+      "totalStock": 10
+    },
+    {
+      "id": "a6",
+      "storeId": "spz",
+      "variants": 2,
+      "totalStock": 2
+    },
+    {
+      "id": "cjb",
+      "storeId": "7k",
+      "variants": 3,
+      "totalStock": 15
+    },
+    {
+      "id": "stk",
+      "storeId": "7k",
+      "variants": 3,
+      "totalStock": 15
+    },
+    {
+      "id": "sgb",
+      "storeId": "7k",
+      "variants": 3,
+      "totalStock": 15
+    },
+    {
+      "id": "dnw",
+      "storeId": "esd",
+      "variants": 2,
+      "totalStock": 2
+    },
+    {
+      "id": "eml",
+      "storeId": "esd",
+      "variants": 3,
+      "totalStock": 3
+    }
+  ],
+  "images": [
+    {
+      "path": "assets/images/7KJ1.png",
+      "sha256": "328c557746d994a57248ad1025535c2bcdb2825d1c3fd2b3faeeca202b0a7eb1"
+    },
+    {
+      "path": "assets/images/7KJ2.png",
+      "sha256": "6b8d97ebb8c270d543d05e82510e7c4d65d99e6cbd3672472054a3a01f5e3684"
+    },
+    {
+      "path": "assets/images/7KJ3.png",
+      "sha256": "7e4ea4cba9dc3c6c7d91850e653c9d6d6b79f0076495ee8266301b37e1368182"
+    },
+    {
+      "path": "assets/images/DNW1.png",
+      "sha256": "2b2dc2bbb4974f568581f1895342130cac61101cb43787762e440ced6ac884b2"
+    },
+    {
+      "path": "assets/images/DNW2.png",
+      "sha256": "8d9b17670eba5f7c0ea69c2f235324253f34f7b8cdf2820fd859094bd57846c7"
+    },
+    {
+      "path": "assets/images/DNW3.png",
+      "sha256": "8e5cbbba0502d8eb08ddcbfe735cf2d9416912ca86ec1a9a81e0c64cb610a971"
+    },
+    {
+      "path": "assets/images/EML1.png",
+      "sha256": "36ae7bdd28e9f2711554658a9e91f0ddcc0941558b0820e87f5f430158bd82a5"
+    },
+    {
+      "path": "assets/images/EML2.png",
+      "sha256": "820e5698d8f754b7f69ada564d332bc79399725304c98c0f9192ba1f7de10cbc"
+    },
+    {
+      "path": "assets/images/EML3.png",
+      "sha256": "6f9018d789efc31de75c24bcaf5983c953d544634ce297e8e60c31c4e5ef00e8"
+    },
+    {
+      "path": "assets/images/SGB1.png",
+      "sha256": "7cc5ac26c03c218ca49b4b006c06b3a5a2480603630c59a95c2fc52ff8b326f9"
+    },
+    {
+      "path": "assets/images/SGB2.png",
+      "sha256": "b60d85bc476e9ea0db360fb41bea6a8a6dfb4bd238aebfb4ae22a6111d6bb0b7"
+    },
+    {
+      "path": "assets/images/SGB3.png",
+      "sha256": "c2400492ff95890948e80f6de8e6936ff446ae2aca2f19225da8f21a02b328c3"
+    },
+    {
+      "path": "assets/images/SPA1.png",
+      "sha256": "d59c8cbe9e60b085b3e2da331d06fd46a5893a2b4b77813581c209298aadcf85"
+    },
+    {
+      "path": "assets/images/SPA2.png",
+      "sha256": "972a0c1929ce665e0749280a51a80ee973bfd1b066add3bfbdc82d4243898e3a"
+    },
+    {
+      "path": "assets/images/SPA3.png",
+      "sha256": "8ae93dbf5bc49cec42a7a7abe6a9d39cd27593c612301a7a0e731f5b5dca7acd"
+    },
+    {
+      "path": "assets/images/SPKP1.png",
+      "sha256": "2c72d6d02c99ab03c016a7a95d10340b351892a2826abfed8e0f9ed622547685"
+    },
+    {
+      "path": "assets/images/SPKP2.png",
+      "sha256": "231b2a0ec7345d2f7a93b6444a5675ce88ba8e0e65ef84d4136adb8eabf908f4"
+    },
+    {
+      "path": "assets/images/SPKP3.png",
+      "sha256": "0d3aeabb61449647f9e54ffe0856edae03308fc88f8b2e5b6e93d863fa98b8e2"
+    },
+    {
+      "path": "assets/images/SPNM1.png",
+      "sha256": "a8953e8aeaefcf435b8258e01845f3c1620bbf602b3c944a68cd3475b79fb8ed"
+    },
+    {
+      "path": "assets/images/SPNM2.png",
+      "sha256": "714fa2e5413d28de75131b574962e4ce386cbe38765c7a6cf3466e6d2ec4c35c"
+    },
+    {
+      "path": "assets/images/SPNM3.png",
+      "sha256": "2a066d0c8313c3c8ef5901d4a7b3454950994f76a5e227d13019655ee2944e81"
+    },
+    {
+      "path": "assets/images/STK1.png",
+      "sha256": "649178eb16363eb29e5636c8411cc0b17bbb1c9757240c718f1fac8be1eaa2f1"
+    },
+    {
+      "path": "assets/images/STK2.png",
+      "sha256": "bb87853b252c03afb0c36e01a7772d567484e3bc685e6cce74e5108a673bd72e"
+    },
+    {
+      "path": "assets/images/STK3.png",
+      "sha256": "ee070b9554acefe7ffec95cd234bf443f28f6a9f8b364a61d09ace5b06449029"
+    }
+  ],
+  "written": true
+}

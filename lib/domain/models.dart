@@ -92,6 +92,7 @@ class Voucher {
   final String id, code, type;
   final int value, minimum;
   final int? maximum;
+  final bool vipOnly;
   final DateTime starts, ends;
   Voucher.fromJson(Json j)
     : id = j['id'],
@@ -100,6 +101,7 @@ class Voucher {
       value = j['value'],
       minimum = j['minimum'],
       maximum = j['maximum'],
+      vipOnly = j['vipOnly'] ?? false,
       starts = DateTime.parse(j['starts']),
       ends = DateTime.parse(j['ends']);
   Json toJson() => {
@@ -109,6 +111,7 @@ class Voucher {
     'value': value,
     'minimum': minimum,
     'maximum': maximum,
+    'vipOnly': vipOnly,
     'starts': starts.toIso8601String(),
     'ends': ends.toIso8601String(),
   };
@@ -141,7 +144,7 @@ class CartLine {
 
 class Address {
   final String id, recipient, phone, city, postalCode, detail;
-  Address({
+  const Address({
     required this.id,
     required this.recipient,
     required this.phone,
@@ -169,6 +172,8 @@ class Address {
 
 class LocalUser {
   final String id, email, passwordHash, salt;
+  final bool isBlocked, isVip;
+  int balance;
   String name;
   final List<CartLine> cart;
   final List<Address> addresses;
@@ -179,6 +184,9 @@ class LocalUser {
       email = j['email'],
       passwordHash = j['passwordHash'],
       salt = j['salt'],
+      isBlocked = j['isBlocked'] ?? false,
+      isVip = j['isVip'] ?? false,
+      balance = j['balance'] ?? 0,
       name = j['name'],
       cart = objects(j['cart']).map(CartLine.fromJson).toList(),
       addresses = objects(j['addresses']).map(Address.fromJson).toList(),
@@ -189,6 +197,9 @@ class LocalUser {
     'email': email,
     'passwordHash': passwordHash,
     'salt': salt,
+    'isBlocked': isBlocked,
+    'isVip': isVip,
+    'balance': balance,
     'name': name,
     'cart': cart.map((e) => e.toJson()).toList(),
     'addresses': addresses.map((e) => e.toJson()).toList(),
@@ -197,7 +208,29 @@ class LocalUser {
   };
 }
 
-enum Fulfillment { unpaid, processing, shipped, completed, cancelled }
+enum Fulfillment {
+  unpaid,
+  processing,
+  dispatching,
+  shipped,
+  delivered,
+  completed,
+  cancelled,
+  returnRequested,
+  returned,
+}
+
+enum OrderGroup {
+  unpaid('Belum bayar'),
+  packing('Dikemas'),
+  shipping('Dikirim'),
+  completed('Selesai'),
+  cancelled('Dibatalkan'),
+  returns('Pengembalian');
+
+  const OrderGroup(this.label);
+  final String label;
+}
 
 enum PaymentState {
   unpaid,
@@ -209,16 +242,28 @@ enum PaymentState {
   cancelled,
 }
 
-enum PaymentMethod { bank, wallet, cod }
+enum PaymentMethod { balance, bank, wallet, cod }
+
+enum ReturnReason {
+  damaged('Saya menerima pesanan namun bermasalah'),
+  missing('Saya tidak menerima sebagian/semua pesanan');
+
+  const ReturnReason(this.label);
+  final String label;
+}
 
 enum PaymentResult { success, failed, pending, expired }
 
 String fulfillmentLabel(Fulfillment s) => switch (s) {
   Fulfillment.unpaid => 'Belum bayar',
-  Fulfillment.processing => 'Diproses',
+  Fulfillment.processing => 'Dikemas',
+  Fulfillment.dispatching => 'Diproses',
   Fulfillment.shipped => 'Dikirim',
+  Fulfillment.delivered => 'Sampai',
   Fulfillment.completed => 'Selesai',
   Fulfillment.cancelled => 'Dibatalkan',
+  Fulfillment.returnRequested => 'Pengembalian diajukan',
+  Fulfillment.returned => 'Pengembalian disetujui',
 };
 String paymentLabel(PaymentState s) => switch (s) {
   PaymentState.unpaid => 'Belum dibayar',
@@ -230,6 +275,7 @@ String paymentLabel(PaymentState s) => switch (s) {
   PaymentState.cancelled => 'Pembayaran dibatalkan',
 };
 String methodLabel(PaymentMethod m) => switch (m) {
+  PaymentMethod.balance => 'Saldo',
   PaymentMethod.bank => 'Transfer bank',
   PaymentMethod.wallet => 'E-wallet',
   PaymentMethod.cod => 'COD',
@@ -275,6 +321,7 @@ class Order {
   final PaymentMethod method;
   Fulfillment status;
   PaymentState payment;
+  ReturnReason? returnReason;
   bool reserved;
   Order.fromJson(Json j)
     : id = j['id'],
@@ -295,8 +342,27 @@ class Order {
       method = PaymentMethod.values.byName(j['method']),
       status = Fulfillment.values.byName(j['status']),
       payment = PaymentState.values.byName(j['payment']),
+      returnReason = j['returnReason'] == null
+          ? null
+          : ReturnReason.values.byName(j['returnReason']),
       reserved = j['reserved'];
   int get total => subtotal + shippingCost - discount;
+  OrderGroup get group => switch (status) {
+    Fulfillment.unpaid => OrderGroup.unpaid,
+    Fulfillment.processing when payment == PaymentState.paid =>
+      OrderGroup.packing,
+    Fulfillment.processing ||
+    Fulfillment.dispatching ||
+    Fulfillment.shipped ||
+    Fulfillment.delivered => OrderGroup.shipping,
+    Fulfillment.completed => OrderGroup.completed,
+    Fulfillment.cancelled => OrderGroup.cancelled,
+    Fulfillment.returnRequested || Fulfillment.returned => OrderGroup.returns,
+  };
+  String get statusLabel =>
+      status == Fulfillment.processing && group == OrderGroup.shipping
+      ? fulfillmentLabel(Fulfillment.dispatching)
+      : fulfillmentLabel(status);
   Json toJson() => {
     'id': id,
     'checkoutId': checkoutId,
@@ -316,6 +382,7 @@ class Order {
     'method': method.name,
     'status': status.name,
     'payment': payment.name,
+    'returnReason': returnReason?.name,
     'reserved': reserved,
   };
 }
@@ -384,6 +451,8 @@ class ShopState {
   LabConfig lab;
   String? sessionId;
   int sequence;
+  bool demoAddressesSeeded;
+  bool catalogStockUpdated;
   ShopState.fromJson(Json j)
     : stores = objects(j['stores']).map(Store.fromJson).toList(),
       categories = objects(j['categories']).map(Category.fromJson).toList(),
@@ -398,9 +467,19 @@ class ShopState {
       ),
       lab = LabConfig.fromJson(j['lab'] ?? {}),
       sessionId = j['sessionId'],
-      sequence = j['sequence'] ?? 0;
-  LocalUser? get user => users.where((u) => u.id == sessionId).firstOrNull;
+      sequence = j['sequence'] ?? 0,
+      demoAddressesSeeded = j['demoAddressesSeeded'] ?? false,
+      catalogStockUpdated = j['catalogStockUpdated'] ?? false;
+  LocalUser? get user =>
+      users.where((u) => u.id == sessionId && !u.isBlocked).firstOrNull;
   List<CartLine> get cart => user?.cart ?? guestCart;
+  Iterable<Product> get wishlistProducts {
+    final wishlist = user?.wishlist;
+    return wishlist == null
+        ? const []
+        : products.where((p) => wishlist.contains(p.id));
+  }
+
   Product product(String id) => products.firstWhere((p) => p.id == id);
   Store store(String id) => stores.firstWhere((s) => s.id == id);
   String nextId(String prefix) => '$prefix-${++sequence}';
@@ -418,5 +497,7 @@ class ShopState {
     'lab': lab.toJson(),
     'sessionId': sessionId,
     'sequence': sequence,
+    'demoAddressesSeeded': demoAddressesSeeded,
+    'catalogStockUpdated': catalogStockUpdated,
   };
 }

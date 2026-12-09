@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../state/shop_controller.dart';
 
+const appName = 'Meongshop';
+
 const ink = Color(0xFF163D38),
     accent = Color(0xFF167361),
     canvas = Color(0xFFF6F8F5),
@@ -150,16 +152,19 @@ class PageFrame extends StatelessWidget {
   final String title;
   final Widget child;
   final List<Widget>? actions;
+  final Widget? bottomNavigationBar;
   const PageFrame({
     super.key,
     required this.title,
     required this.child,
     this.actions,
+    this.bottomNavigationBar,
   });
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(title), actions: actions),
     body: SafeArea(child: child),
+    bottomNavigationBar: bottomNavigationBar,
   );
 }
 
@@ -228,18 +233,24 @@ class Surface extends StatelessWidget {
 class ProductImage extends StatelessWidget {
   final String? path;
   final double? height;
-  const ProductImage(this.path, {super.key, this.height});
+  final BoxFit fit;
+  const ProductImage(
+    this.path, {
+    super.key,
+    this.height,
+    this.fit = BoxFit.cover,
+  });
   @override
   Widget build(BuildContext context) => Image.asset(
     path ?? 'assets/images/placeholder.png',
     height: height,
     width: double.infinity,
-    fit: BoxFit.cover,
+    fit: fit,
     errorBuilder: (_, error, stack) => Image.asset(
       'assets/images/placeholder.png',
       height: height,
       width: double.infinity,
-      fit: BoxFit.cover,
+      fit: fit,
     ),
   );
 }

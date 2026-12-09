@@ -39,6 +39,7 @@ class _BootstrapState extends State<Bootstrap> {
         );
       }
       return MaterialApp(
+        title: appName,
         home: Scaffold(
           body: SafeArea(
             child: snapshot.hasError
@@ -104,7 +105,7 @@ class _MeshopAppState extends ConsumerState<MeshopApp>
       shopProvider.select((s) => !s.lab.disableAnimations),
     );
     return MaterialApp(
-      title: 'Meshop • Sandbox',
+      title: appName,
       debugShowCheckedModeBanner: false,
       locale: const Locale('id'),
       supportedLocales: const [Locale('id')],

@@ -1,0 +1,30 @@
+{
+  "result": "passed",
+  "driver": "UiAutomator2",
+  "productId": "hp",
+  "variantId": "spnm-navy",
+  "expectedTotal": 5996000,
+  "apkSha256": "0f1d249c96f1a8221a470dca971271bfafde03083eca00a3e2c81ae471310348",
+  "orderId": "order-3",
+  "verifiedResourceIds": 65,
+  "locatedIds": 48,
+  "scenarios": [
+    "invalid login",
+    "login",
+    "required variant",
+    "quantity",
+    "cart",
+    "address",
+    "expired voucher",
+    "valid voucher",
+    "checkout",
+    "failed payment and retry",
+    "shipping",
+    "completion",
+    "review",
+    "restart session and history",
+    "Test Lab fixed delay",
+    "one-shot catalog error and retry",
+    "confirmed reset to seed"
+  ]
+}

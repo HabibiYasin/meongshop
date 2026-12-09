@@ -15,13 +15,49 @@ class Rules {
   static int shipping(String origin, String destination, String service) =>
       (origin == destination ? 10000 : 18000) +
       (service == 'express' ? 12000 : 0);
-  static int discount(Voucher v, int subtotal, int shipping, DateTime now) {
-    if (now.isBefore(v.starts) || now.isAfter(v.ends)) {
-      throw ShopException('Voucher belum berlaku atau sudah kedaluwarsa.');
+
+  static Voucher? voucherForCode(ShopState state, String code) {
+    final normalized = code.trim().toUpperCase();
+    if (normalized.isEmpty) return null;
+    final voucher = state.vouchers
+        .where((v) => v.code == normalized)
+        .firstOrNull;
+    if (voucher == null) throw ShopException('Kode voucher tidak ditemukan.');
+    return voucher;
+  }
+
+  static String? voucherUnavailableReason(
+    Voucher v, {
+    required DateTime now,
+    required bool isVip,
+    int? subtotal,
+  }) {
+    if (v.vipOnly && !isVip) return 'Voucher ini khusus akun VIP.';
+    if (now.isBefore(v.starts)) return 'Voucher belum berlaku.';
+    if (now.isAfter(v.ends)) return 'Voucher sudah kedaluwarsa.';
+    if (subtotal != null && subtotal < v.minimum) {
+      return 'Minimum belanja voucher Rp${v.minimum}.';
     }
-    if (subtotal < v.minimum) {
-      throw ShopException('Minimum belanja voucher Rp${v.minimum}.');
+    if (!['fixed', 'percent', 'shipping'].contains(v.type)) {
+      return 'Tipe voucher tidak dikenal.';
     }
+    return null;
+  }
+
+  static int discount(
+    Voucher v,
+    int subtotal,
+    int shipping,
+    DateTime now, {
+    bool isVip = false,
+  }) {
+    final reason = voucherUnavailableReason(
+      v,
+      now: now,
+      isVip: isVip,
+      subtotal: subtotal,
+    );
+    if (reason != null) throw ShopException(reason);
     int amount = switch (v.type) {
       'fixed' => v.value,
       'percent' => subtotal * v.value ~/ 100,
@@ -70,13 +106,19 @@ class Rules {
     final valid = switch (o.status) {
       Fulfillment.unpaid => target == Fulfillment.cancelled,
       Fulfillment.processing =>
-        target == Fulfillment.shipped || target == Fulfillment.cancelled,
-      Fulfillment.shipped => target == Fulfillment.completed,
+        target == Fulfillment.dispatching ||
+            target == Fulfillment.shipped ||
+            target == Fulfillment.cancelled,
+      Fulfillment.dispatching => target == Fulfillment.shipped,
+      Fulfillment.shipped =>
+        target == Fulfillment.delivered || target == Fulfillment.completed,
+      Fulfillment.delivered => target == Fulfillment.completed,
+      Fulfillment.returnRequested => target == Fulfillment.returned,
       _ => false,
     };
     if (!valid) {
       throw ShopException(
-        'Transisi ${fulfillmentLabel(o.status)} → ${fulfillmentLabel(target)} tidak diizinkan.',
+        'Transisi ${o.statusLabel} → ${fulfillmentLabel(target)} tidak diizinkan.',
       );
     }
   }
@@ -134,23 +176,20 @@ class Quote {
         service,
       );
     }
-    Voucher? voucher;
-    if (code.trim().isNotEmpty) {
-      voucher = s.vouchers
-          .where((v) => v.code == code.trim().toUpperCase())
-          .firstOrNull;
-      if (voucher == null) {
-        throw ShopException('Kode voucher tidak ditemukan.');
-      }
-    }
-    final discount = voucher == null
+    return Quote(subtotals, shipping, lines, 0, null).withVoucher(s, code);
+  }
+
+  Quote withVoucher(ShopState state, String code) {
+    final applied = Rules.voucherForCode(state, code);
+    final discount = applied == null
         ? 0
         : Rules.discount(
-            voucher,
-            subtotals.values.fold(0, (a, b) => a + b),
-            shipping.values.fold(0, (a, b) => a + b),
-            s.lab.now,
+            applied,
+            subtotal,
+            delivery,
+            state.lab.now,
+            isVip: state.user?.isVip ?? false,
           );
-    return Quote(subtotals, shipping, lines, discount, voucher);
+    return Quote(subtotals, shipping, lines, discount, applied);
   }
 }

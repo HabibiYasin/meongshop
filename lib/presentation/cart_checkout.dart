@@ -262,11 +262,11 @@ class CheckoutPage extends ConsumerStatefulWidget {
 class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   String? addressId;
   String shipping = 'regular', voucher = '';
-  PaymentMethod method = PaymentMethod.bank;
+  PaymentMethod method = PaymentMethod.balance;
   final voucherInput = TextEditingController();
   final notes = <String, TextEditingController>{};
   final requestId = 'request-${DateTime.now().microsecondsSinceEpoch}';
-  String? submitError;
+  String? voucherError, submitError;
   bool completed = false;
   @override
   void initState() {
@@ -283,6 +283,47 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     super.dispose();
   }
 
+  Address? selectedAddress(ShopState state) =>
+      state.user?.addresses.where((a) => a.id == addressId).firstOrNull;
+
+  (Quote?, String?) quoteWithoutVoucher(ShopState state, Address? address) {
+    if (address == null) {
+      return (null, 'Pilih alamat pengiriman terlebih dahulu.');
+    }
+    try {
+      return (Quote.calculate(state, address, shipping, ''), null);
+    } on ShopException catch (e) {
+      return (null, e.message);
+    }
+  }
+
+  void applyVoucher(String input) {
+    FocusScope.of(context).unfocus();
+    final code = input.trim().toUpperCase();
+    final state = ref.read(shopProvider);
+    String? error;
+    try {
+      final candidate = Rules.voucherForCode(state, code);
+      if (candidate != null) {
+        final (base, _) = quoteWithoutVoucher(state, selectedAddress(state));
+        error = Rules.voucherUnavailableReason(
+          candidate,
+          now: state.lab.now,
+          isVip: state.user?.isVip ?? false,
+          subtotal: base?.subtotal,
+        );
+      }
+    } on ShopException catch (e) {
+      error = e.message;
+    }
+    setState(() {
+      if (error == null) voucher = code;
+      voucherInput.text = code;
+      voucherError = error;
+      submitError = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(shopProvider), user = s.user;
@@ -292,17 +333,16 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
         child: EmptyState('Masuk terlebih dahulu', 'Sesi akun sudah berakhir.'),
       );
     }
-    final address = user.addresses.where((a) => a.id == addressId).firstOrNull;
-    Quote? quote;
-    String? quoteError;
-    try {
-      if (address != null) {
-        quote = Quote.calculate(s, address, shipping, voucher);
-      } else {
-        quoteError = 'Pilih alamat pengiriman terlebih dahulu.';
+    final address = selectedAddress(s);
+    final (baseQuote, quoteError) = quoteWithoutVoucher(s, address);
+    var quote = baseQuote;
+    var voucherMessage = voucherError;
+    if (baseQuote != null && voucher.isNotEmpty) {
+      try {
+        quote = baseQuote.withVoucher(s, voucher);
+      } on ShopException catch (e) {
+        voucherMessage ??= e.message;
       }
-    } catch (e) {
-      quoteError = e.toString();
     }
     final groups = s.cart
         .where((l) => l.selected)
@@ -321,7 +361,6 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SessionNotice(),
           sectionTitle(context, 'Alamat pengiriman'),
           Surface(
             child: Column(
@@ -374,28 +413,65 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                         )
                         .map((l) {
                           final p = s.product(l.productId);
+                          final variant =
+                              p.variant(l.variantId)?.label ?? 'Standar';
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 10),
                             child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Expanded(
-                                  child: Text(
-                                    '${p.name}\n${p.variant(l.variantId)?.label ?? 'Standar'} × ${l.quantity}',
-                                    style: const TextStyle(height: 1.5),
+                                SizedBox.square(
+                                  dimension: 48,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: ProductImage(p.images.firstOrNull),
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  rupiah(p.priceFor(l.variantId) * l.quantity),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        p.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      DefaultTextStyle.merge(
+                                        style: const TextStyle(
+                                          color: muted,
+                                          fontSize: 12,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                variant,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                            Text(' × ${l.quantity}'),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        rupiah(
+                                          p.priceFor(l.variantId) * l.quantity,
+                                        ),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
                           );
                         }),
-                    if (quote != null)
-                      amountRow('Ongkir toko', quote.shipping[storeId] ?? 0),
-                    const SizedBox(height: 10),
                     Input(
                       id: 'checkout_${storeId}_note_input',
                       label: 'Catatan untuk toko (opsional)',
@@ -417,11 +493,11 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
               items: const [
                 DropdownMenuItem(
                   value: 'regular',
-                  child: Text('Reguler • 2–4 hari simulasi'),
+                  child: Text('Reguler • 2–4 hari'),
                 ),
                 DropdownMenuItem(
                   value: 'express',
-                  child: Text('Ekspres • 1 hari simulasi'),
+                  child: Text('Ekspres • 1 hari'),
                 ),
               ],
               onChanged: (v) => setState(() => shipping = v!),
@@ -433,10 +509,25 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
             style: TextStyle(color: muted, fontSize: 12, height: 1.5),
           ),
           sectionTitle(context, 'Pakai voucher'),
+          if (voucherMessage != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Semantics(
+                identifier: 'checkout_voucher_error',
+                liveRegion: true,
+                child: Text(
+                  voucherMessage,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            ),
           Input(
             id: 'checkout_voucher_input',
             label: 'Kode voucher',
             controller: voucherInput,
+            onChanged: (_) {
+              if (voucherError != null) setState(() => voucherError = null);
+            },
           ),
           Wrap(
             spacing: 8,
@@ -446,45 +537,44 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                 id: 'checkout_apply_voucher_button',
                 label: 'Terapkan',
                 outlined: true,
-                action: () async {
-                  setState(
-                    () => voucher = voucherInput.text.trim().toUpperCase(),
-                  );
-                },
+                action: () async => applyVoucher(voucherInput.text),
               ),
               ActionButton(
                 id: 'checkout_remove_voucher_button',
                 label: 'Hapus voucher',
                 outlined: true,
-                action: () async {
-                  setState(() {
-                    voucher = '';
-                    voucherInput.clear();
-                  });
-                },
+                action: () async => applyVoucher(''),
               ),
               ActionButton(
                 id: 'checkout_list_vouchers_button',
                 label: 'Lihat voucher',
                 outlined: true,
                 action: () async {
-                  await open(context, const VoucherPage());
+                  FocusScope.of(context).unfocus();
+                  final code = await open<String>(
+                    context,
+                    VoucherPage.forCheckout(
+                      addressId: addressId,
+                      shipping: shipping,
+                    ),
+                  );
+                  if (mounted && code != null) applyVoucher(code);
                 },
               ),
             ],
           ),
-          if (voucher.isNotEmpty)
+          if (quote?.voucher != null)
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: target(
                 'checkout_active_voucher',
                 Text(
-                  'Kode aktif: $voucher',
+                  'Kode aktif: ${quote!.voucher!.code}',
                   style: const TextStyle(color: accent),
                 ),
               ),
             ),
-          sectionTitle(context, 'Pembayaran simulasi'),
+          sectionTitle(context, 'Pembayaran'),
           target(
             'checkout_payment_input',
             DropdownButtonFormField<PaymentMethod>(
@@ -497,7 +587,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                       value: m,
                       child: target(
                         'payment_method_${m.name}_option',
-                        Text('${methodLabel(m)} • simulasi'),
+                        Text(methodLabel(m)),
                       ),
                     ),
                   )
@@ -506,10 +596,23 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Tidak ada rekening atau uang sungguhan. Pesanan non-COD kedaluwarsa setelah 30 menit jika belum lunas.',
-            style: TextStyle(color: muted, fontSize: 12, height: 1.5),
-          ),
+          if (method == PaymentMethod.balance)
+            target(
+              'checkout_balance_amount',
+              Text(
+                'Saldo tersedia ${rupiah(user.balance)}',
+                style: TextStyle(
+                  color: quote != null && user.balance < quote.total
+                      ? Theme.of(context).colorScheme.error
+                      : muted,
+                ),
+              ),
+            )
+          else if (method != PaymentMethod.cod)
+            const Text(
+              'Pesanan kedaluwarsa setelah 30 menit jika belum lunas.',
+              style: TextStyle(color: muted, fontSize: 12, height: 1.5),
+            ),
           sectionTitle(context, 'Ringkasan belanja'),
           if (quote != null)
             Surface(
@@ -546,21 +649,22 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
           ActionButton(
             id: 'checkout_submit_button',
             label: submitError == null
-                ? 'Buat pesanan simulasi'
+                ? 'Buat pesanan'
                 : 'Coba buat pesanan lagi',
             action: quote == null || completed
                 ? null
                 : () async {
                     setState(() => submitError = null);
+                    final orderQuote = quote!;
                     try {
                       final ids = await controller(ref).checkout(
                         requestId: requestId,
                         addressId: address!.id,
                         shipping: shipping,
-                        voucher: voucher,
+                        voucher: orderQuote.voucher?.code ?? '',
                         method: method,
                         notes: notes.map((k, v) => MapEntry(k, v.text)),
-                        expectedTotal: quote!.total,
+                        expectedTotal: orderQuote.total,
                       );
                       completed = true;
                       if (context.mounted) {

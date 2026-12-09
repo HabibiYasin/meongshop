@@ -1,127 +1,357 @@
 [
   {
-    "id": "demo-bag",
-    "storeId": "demo-store-a",
+    "id": "hp",
+    "storeId": "spz",
     "store": {
-      "id": "demo-store-a",
-      "name": "Studio Demo",
-      "description": "Toko placeholder untuk latihan pengujian. Seluruh barang adalah data demo.",
+      "id": "spz",
+      "name": "Spizartel",
+      "description": "Toko pembuat barang elektronik",
       "logo": "assets/images/placeholder.png",
-      "city": "Bandung"
+      "city": "Depok"
     },
-    "name": "Tas harian — Demo",
-    "description": "Tas kanvas ringan untuk menemani aktivitas sehari-hari. Kantong luas, tali nyaman, dan desain sederhana. Produk placeholder; tidak dijual sungguhan.",
-    "categoryId": "daily",
+    "name": "Spizartel - nomodel 3453",
+    "description": "Merek: Spizartel\nModel: nomodel 3453\nWarna: Midnight Navy (biru gelap doff)\nHarga: Rp2.999.000\nLayar: AMOLED 6,67 inci, Full HD+, 120 Hz\nChipset: MediaTek Helio G100\nJaringan: 4G LTE\nRAM: 8 GB LPDDR4X\nMemori Internal: 256 GB UFS 2.2\nKamera Belakang: 50 MP utama + 8 MP ultrawide + 2 MP makro\nKamera Depan: 16 MP, punch-hole\nPerekaman Video: Hingga 1080p 60 fps pada kamera utama\nBaterai: 5.500 mAh\nPengisian Daya: Fast charging 33 W\nPort: USB Type-C\nAudio: Speaker stereo\nNFC: Ada\nSensor Sidik Jari: Pada tombol power\nSistem Operasi: Android 16\nMaterial Bodi: Polikarbonat doff\nKetebalan: Sekitar 8,2 mm\nStatus Produk: Konsep fiktif untuk simulasi katalog e-commerce",
+    "categoryId": "tech",
     "images": [
-      "assets/images/bag.png",
-      "assets/images/bag_detail.png"
+      "assets/images/SPNM1.png",
+      "assets/images/SPNM2.png",
+      "assets/images/SPNM3.png"
     ],
-    "price": 89000,
+    "price": 2999000,
     "stock": 0,
     "variants": [
       {
-        "id": "sand",
+        "id": "spnm-navy",
         "attributes": {
-          "warna": "Pasir"
+          "warna": "Midnight Navy"
         },
-        "price": 89000,
-        "stock": 12
+        "price": 2999000,
+        "stock": 3
       },
       {
-        "id": "olive",
+        "id": "spnm-black",
         "attributes": {
-          "warna": "Zaitun"
+          "warna": "Blackest Night"
         },
-        "price": 99000,
+        "price": 2999000,
+        "stock": 3
+      }
+    ]
+  },
+  {
+    "id": "kp",
+    "storeId": "spz",
+    "store": {
+      "id": "spz",
+      "name": "Spizartel",
+      "description": "Toko pembuat barang elektronik",
+      "logo": "assets/images/placeholder.png",
+      "city": "Depok"
+    },
+    "name": "Spizartel - kawaii 88",
+    "description": "Merek: Spizartel\nModel: kawaii 88\nHarga: Rp500.000\nWarna: Sakura Pink\nLayar: IPS LCD touchscreen 1,83 inci\nResolusi: 240 × 284 piksel\nDesain: Kotak dengan sudut membulat\nMaterial Bodi: Polikarbonat doff\nMaterial Strap: Silikon lembut\nUkuran Strap: 20 mm, dapat diganti\nKonektivitas: Bluetooth 5.3\nKompatibilitas: Android 9 ke atas dan iOS 13 ke atas\nSensor: Sensor detak jantung optik dan akselerometer\nPemantauan Aktivitas: Langkah, estimasi kalori, detak jantung, dan durasi tidur\nMode Olahraga: 30 mode, termasuk jalan kaki, lari, dan bersepeda\nNotifikasi: WhatsApp, SMS, aplikasi, dan panggilan masuk\nPanggilan Suara: Tidak mendukung berbicara melalui jam\nGPS: Menggunakan GPS ponsel yang terhubung\nFitur Tambahan: Alarm, stopwatch, timer, kontrol musik, dan cari ponsel\nWatch Face: Pilihan tema kawaii dan foto sendiri\nBaterai: 300 mAh\nTarget Daya Tahan: 5–7 hari pemakaian normal\nPengisian Daya: Konektor magnetik 2 pin, sekitar 2 jam\nDimensi Bodi: 44 × 37 × 11 mm\nIsi Paket: Smartwatch, strap silikon, kabel pengisian magnetik, dan buku panduan\nStatus Produk: Konsep fiktif untuk simulasi katalog e-commerce",
+    "categoryId": "tech",
+    "images": [
+      "assets/images/SPKP1.png",
+      "assets/images/SPKP2.png",
+      "assets/images/SPKP3.png"
+    ],
+    "price": 500000,
+    "stock": 0,
+    "variants": [
+      {
+        "id": "spkp-pink",
+        "attributes": {
+          "warna": "Sakura Pink"
+        },
+        "price": 500000,
         "stock": 5
       },
       {
-        "id": "black",
+        "id": "spkp-white",
         "attributes": {
-          "warna": "Hitam"
+          "warna": "White Lily"
         },
-        "price": 99000,
-        "stock": 0
+        "price": 500000,
+        "stock": 5
       }
     ]
   },
   {
-    "id": "demo-audio",
-    "storeId": "demo-store-b",
+    "id": "a6",
+    "storeId": "spz",
     "store": {
-      "id": "demo-store-b",
-      "name": "Ruang Demo",
-      "description": "Toko contoh kedua untuk menguji checkout banyak toko dan ongkir terpisah.",
+      "id": "spz",
+      "name": "Spizartel",
+      "description": "Toko pembuat barang elektronik",
       "logo": "assets/images/placeholder.png",
-      "city": "Jakarta"
+      "city": "Depok"
     },
-    "name": "Headphone nirkabel — Demo",
-    "description": "Headphone contoh dengan bantalan lembut dan bentuk minimal. Seluruh spesifikasi dan transaksi adalah simulasi pengujian.",
+    "name": "Spizartel - Asique 6600H",
+    "description": "Merek: Spizartel\nModel: Asique 6600H\nHarga: Rp7.199.000\nWarna: Graphite Grey\nProsesor: AMD Ryzen 5 6600H, 6 core / 12 thread\nKecepatan Prosesor: Base 3,3 GHz, boost hingga 4,5 GHz\nGrafis: AMD Radeon 660M terintegrasi\nRAM: 16 GB DDR5 4800 MHz, konfigurasi 2 × 8 GB\nUpgrade RAM: Mendukung hingga 32 GB\nPenyimpanan: SSD 512 GB M.2 NVMe PCIe 4.0\nLayar: IPS 14 inci, resolusi 1920 × 1200, rasio 16:10\nRefresh Rate: 60 Hz\nKecerahan Layar: 300 nits\nPermukaan Layar: Anti-glare\nKeyboard: Backlit putih, tanpa numpad\nTouchpad: Mendukung gesture multi-touch\nWebcam: HD 720p dengan mikrofon\nAudio: Speaker stereo\nKonektivitas: Wi-Fi 6 dan Bluetooth 5.2\nPort USB: 2 × USB-A 3.2 dan 1 × USB-C\nFitur USB-C: Transfer data, DisplayPort, dan Power Delivery\nPort Tambahan: HDMI dan jack audio 3,5 mm\nBaterai: 54 Wh\nTarget Daya Tahan: 5–8 jam penggunaan ringan, tergantung pengaturan\nCharger: USB-C 100 W\nSistem Pendingin: Kipas ganda\nSistem Operasi: Windows 11 Home\nMaterial Bodi: Tutup aluminium dan bagian bawah polikarbonat\nKetebalan: Sekitar 18 mm\nBerat: Sekitar 1,45 kg\nIsi Paket: Laptop, charger USB-C 100 W, dan buku panduan\nStatus Produk: Konsep fiktif untuk simulasi katalog e-commerce",
     "categoryId": "tech",
     "images": [
-      "assets/images/audio.png"
+      "assets/images/SPA1.png",
+      "assets/images/SPA2.png",
+      "assets/images/SPA3.png"
     ],
-    "price": 249000,
-    "stock": 8,
-    "variants": []
-  },
-  {
-    "id": "demo-cup",
-    "storeId": "demo-store-b",
-    "store": {
-      "id": "demo-store-b",
-      "name": "Ruang Demo",
-      "description": "Toko contoh kedua untuk menguji checkout banyak toko dan ongkir terpisah.",
-      "logo": "assets/images/placeholder.png",
-      "city": "Jakarta"
-    },
-    "name": "Cangkir keramik — Demo",
-    "description": "Cangkir keramik untuk sudut kerja yang lebih hangat. Data contoh lokal, bukan produk nyata.",
-    "categoryId": "home",
-    "images": [
-      "assets/images/cup.png"
-    ],
-    "price": 65000,
+    "price": 7199000,
     "stock": 0,
     "variants": [
       {
-        "id": "cream",
+        "id": "spa-8",
         "attributes": {
-          "warna": "Krem",
-          "ukuran": "300 ml"
+          "warna": "Abu abu",
+          "ukuran": "8/512"
         },
-        "price": 65000,
-        "stock": 10
+        "price": 7199000,
+        "stock": 1
       },
       {
-        "id": "terra",
+        "id": "spa-16",
         "attributes": {
-          "warna": "Terakota",
-          "ukuran": "400 ml"
+          "warna": "Abu abu",
+          "ukuran": "16/512"
         },
-        "price": 75000,
-        "stock": 4
+        "price": 8199000,
+        "stock": 1
       }
     ]
   },
   {
-    "id": "demo-shirt",
-    "storeId": "demo-store-a",
+    "id": "cjb",
+    "storeId": "7k",
     "store": {
-      "id": "demo-store-a",
-      "name": "Studio Demo",
-      "description": "Toko placeholder untuk latihan pengujian. Seluruh barang adalah data demo.",
+      "id": "7k",
+      "name": "7 Kilo",
+      "description": "Toko pembuat baju",
       "logo": "assets/images/placeholder.png",
-      "city": "Bandung"
+      "city": "Jakarta Selatan"
     },
-    "name": "Kaos santai — Demo",
-    "description": "Kaos contoh untuk latihan skenario produk habis. Ubah stok melalui Test Lab untuk mengujinya.",
+    "name": "7kilo - Jeanser Celana Jeans Baggy Unisex Wide Leg Denim Gombrong Washed Blue",
+    "description": "Tampil santai dengan 7kilo Jeanser! Celana jeans berpotongan baggy dengan siluet lebar untuk melengkapi gaya kasual dan streetwear. Warna washed blue mudah dipadukan dengan kaos, hoodie, maupun kemeja favorit.\n\nMerek: 7kilo\nModel: Jeanser\nJenis: Celana jeans panjang\nGender: Unisex\nBahan: Denim\nWarna: Washed Blue\nPotongan: Baggy / Wide Leg\nMotif: Polos dengan efek washed\nPenutup: Kancing dan ritsleting\nSaku: 2 saku depan, 1 saku kecil, dan 2 saku belakang\nDetail: Belt loop, jahitan kontras, dan label merek di pinggang belakang\nIsi Paket: 1 celana jeans 7kilo Jeanser\n\nDesain longgar dari paha hingga bawah memberikan tampilan yang santai. Detail denim klasik tanpa sobekan cocok dipadukan dengan sneakers untuk kuliah, jalan-jalan, atau nongkrong.\n\nPerawatan:\n- Cuci dengan posisi bagian dalam di luar.\n- Pisahkan dari pakaian berwarna terang.\n- Hindari penggunaan pemutih.\n- Jemur di tempat teduh.",
     "categoryId": "style",
     "images": [
-      "assets/images/shirt.png"
+      "assets/images/7KJ1.png",
+      "assets/images/7KJ2.png",
+      "assets/images/7KJ3.png"
     ],
-    "price": 119000,
+    "price": 165000,
     "stock": 0,
-    "variants": []
+    "variants": [
+      {
+        "id": "cjb-m",
+        "attributes": {
+          "warna": "Washed Blue",
+          "ukuran": "M"
+        },
+        "price": 165000,
+        "stock": 5
+      },
+      {
+        "id": "cjb-l",
+        "attributes": {
+          "warna": "Washed Blue",
+          "ukuran": "L"
+        },
+        "price": 185000,
+        "stock": 5
+      },
+      {
+        "id": "cjb-xl",
+        "attributes": {
+          "warna": "Washed Blue",
+          "ukuran": "XL"
+        },
+        "price": 205000,
+        "stock": 5
+      }
+    ]
+  },
+  {
+    "id": "stk",
+    "storeId": "7k",
+    "store": {
+      "id": "7k",
+      "name": "7 Kilo",
+      "description": "Toko pembuat baju",
+      "logo": "assets/images/placeholder.png",
+      "city": "Jakarta Selatan"
+    },
+    "name": "7kilo - Striped Kaos Biru Navy Garis Putih Lengan Pendek Regular Fit",
+    "description": "Lengkapi gaya santaimu dengan 7kilo Striped Kaos. Perpaduan warna biru navy dan garis putih memberikan tampilan klasik yang mudah dipadukan dengan jeans maupun chino.\n\nMerek: 7kilo\nModel: Striped Kaos\nWarna: Biru Navy\nMotif: Garis horizontal putih\nPotongan: Regular Fit\nLengan: Pendek\nKerah: Bulat / Crew Neck\nDetail: Label 7kilo di bagian bawah\nGaya: Casual\nIsi Paket: 1 kaos\n\nCocok untuk jalan-jalan, nongkrong, atau melengkapi outfit harian. Padukan dengan jeans 7kilo Jeanser dan sneakers untuk tampilan santai.",
+    "categoryId": "style",
+    "images": [
+      "assets/images/STK1.png",
+      "assets/images/STK2.png",
+      "assets/images/STK3.png"
+    ],
+    "price": 120000,
+    "stock": 0,
+    "variants": [
+      {
+        "id": "stk-s",
+        "attributes": {
+          "warna": "Biru Navy",
+          "ukuran": "S"
+        },
+        "price": 120000,
+        "stock": 5
+      },
+      {
+        "id": "stk-m",
+        "attributes": {
+          "warna": "Biru Navy",
+          "ukuran": "M"
+        },
+        "price": 135000,
+        "stock": 5
+      },
+      {
+        "id": "stk-l",
+        "attributes": {
+          "warna": "Biru Navy",
+          "ukuran": "L"
+        },
+        "price": 150000,
+        "stock": 5
+      }
+    ]
+  },
+  {
+    "id": "sgb",
+    "storeId": "7k",
+    "store": {
+      "id": "7k",
+      "name": "7 Kilo",
+      "description": "Toko pembuat baju",
+      "logo": "assets/images/placeholder.png",
+      "city": "Jakarta Selatan"
+    },
+    "name": "7kilo - Shoesana Sepatu Pantofel Pria Slip On Formal Hitam Glossy Sol Tebal",
+    "description": "Tampil rapi dengan 7kilo Shoesana. Sepatu pantofel berwarna hitam mengilap dengan desain minimalis dan sol tebal untuk melengkapi outfit kerja maupun acara formal.\n\nMerek: 7kilo\nModel: Shoesana\nJenis: Sepatu pantofel pria\nWarna: Hitam Glossy\nBahan Upper: Kulit sintetis dengan finishing mengilap\nSol: Karet dengan pola bergerigi\nPenutup: Slip-on tanpa tali\nDetail: Panel elastis di sisi sepatu\nBentuk Ujung: Membulat\nGaya: Formal / Smart Casual\nIsi Paket: 1 pasang sepatu\n\nDesain tanpa tali memudahkan pemakaian, sementara warna hitam klasik mudah dipadukan dengan celana bahan maupun chino. Cocok untuk ke kantor, wisuda, kondangan, dan acara formal lainnya.\n\nPerawatan:\n- Bersihkan menggunakan kain lembut yang sedikit lembap.\n- Hindari merendam sepatu.\n- Keringkan di tempat teduh.\n- Simpan di tempat kering dan hindari paparan panas langsung.",
+    "categoryId": "style",
+    "images": [
+      "assets/images/SGB1.png",
+      "assets/images/SGB2.png",
+      "assets/images/SGB3.png"
+    ],
+    "price": 220000,
+    "stock": 0,
+    "variants": [
+      {
+        "id": "sgb-32",
+        "attributes": {
+          "warna": "Hitam Glossy",
+          "ukuran": "32\""
+        },
+        "price": 220000,
+        "stock": 5
+      },
+      {
+        "id": "sgb-33",
+        "attributes": {
+          "warna": "Hitam Glossy",
+          "ukuran": "33\""
+        },
+        "price": 220000,
+        "stock": 5
+      },
+      {
+        "id": "sgb-34",
+        "attributes": {
+          "warna": "Hitam Glossy",
+          "ukuran": "34\""
+        },
+        "price": 220000,
+        "stock": 5
+      }
+    ]
+  },
+  {
+    "id": "dnw",
+    "storeId": "esd",
+    "store": {
+      "id": "esd",
+      "name": "Eatsand",
+      "description": "Toko pembuat kendaraan",
+      "logo": "assets/images/placeholder.png",
+      "city": "Banjarmasin"
+    },
+    "name": "Eatsand - Duneworm 155 Sepeda Motor Retro Scrambler Manual 6 Speed Sand Beige",
+    "description": "Eatsand Duneworm memadukan tampilan retro dengan karakter scrambler. Tangki warna pasir, rangka hitam, dan jok cokelat beralur menghadirkan gaya klasik untuk perjalanan harian maupun riding akhir pekan.\n\nMerek: Eatsand\nModel: Duneworm\nWarna: Sand Beige\nJenis: Retro Scrambler\nKapasitas Mesin: 155 cc\nTipe Mesin: 1 silinder, 4 langkah\nSistem Bahan Bakar: Injeksi\nSistem Pendingin: Cairan\nTransmisi: Manual 6 percepatan\nStarter: Elektrik\nPenggerak: Rantai\nSuspensi Depan: Upside Down\nSuspensi Belakang: Monoshock\nRem Depan: Cakram\nRem Belakang: Cakram\nVelg: Alloy 17 inci\nBan: Tubeless bermotif blok\nLampu Utama: LED bulat\nLampu Belakang: LED\nKapasitas Tangki: 10 liter\nKapasitas Penumpang: 2 orang\n\nDetail Desain:\n- Tangki bergaya klasik dengan identitas EATSAND.\n- Jok cokelat beralur dengan bentuk memanjang.\n- Setang lebar dan spion bulat.\n- Knalpot hitam dengan pelindung panas berwarna silver.\n- Perpaduan warna pasir, hitam, dan aksen bronze.\n\nProduk konsep fiktif untuk kebutuhan katalog atau simulasi toko.",
+    "categoryId": "daily",
+    "images": [
+      "assets/images/DNW1.png",
+      "assets/images/DNW2.png",
+      "assets/images/DNW3.png"
+    ],
+    "price": 30000000,
+    "stock": 0,
+    "variants": [
+      {
+        "id": "dnw-sand",
+        "attributes": {
+          "warna": "Sand Beige"
+        },
+        "price": 30000000,
+        "stock": 1
+      },
+      {
+        "id": "dnw-black",
+        "attributes": {
+          "warna": "Black"
+        },
+        "price": 30000000,
+        "stock": 1
+      }
+    ]
+  },
+  {
+    "id": "eml",
+    "storeId": "esd",
+    "store": {
+      "id": "esd",
+      "name": "Eatsand",
+      "description": "Toko pembuat kendaraan",
+      "logo": "assets/images/placeholder.png",
+      "city": "Banjarmasin"
+    },
+    "name": "Eatsand - Elektrocharge Motor Listrik Retro 3000W Baterai Lithium – Biru / Cream / Pink",
+    "description": "Eatsand Elektrocharge menghadirkan gaya skuter retro dengan penggerak listrik. Desain membulat, lampu LED klasik, dan pilihan warna pastel memberikan tampilan simpel untuk mobilitas sehari-hari.\n\nMerek: Eatsand\nModel: Elektrocharge\nJenis: Sepeda Motor Listrik\nPilihan Warna: Pastel Blue, Vanilla Cream, Blush Pink\nMotor Penggerak: BLDC Hub Motor\nDaya Nominal: 3.000 Watt\nBaterai: Lithium-ion 72V 30Ah\nKapasitas Energi: 2,16 kWh\nSistem Penggerak: Otomatis\nVelg: Alloy 12 inci\nBan: Tubeless\nRem Depan: Cakram\nRem Belakang: Tromol\nLampu: LED\nPanel Instrumen: Digital\nKapasitas Penumpang: 2 orang\nKelengkapan: Unit motor dan charger\n\nDetail Desain:\n- Lampu utama bulat dengan tampilan retro.\n- Jok hitam memanjang untuk dua orang.\n- Dek kaki rata dengan desain step-through.\n- Spion oval dan aksen bodi hitam.\n- Penggerak listrik tanpa knalpot.\n\nProduk dan spesifikasi merupakan konsep fiktif untuk katalog atau simulasi toko.",
+    "categoryId": "daily",
+    "images": [
+      "assets/images/EML1.png",
+      "assets/images/EML2.png",
+      "assets/images/EML3.png"
+    ],
+    "price": 13500000,
+    "stock": 0,
+    "variants": [
+      {
+        "id": "eml-cream",
+        "attributes": {
+          "warna": "Vanilla Cream"
+        },
+        "price": 13500000,
+        "stock": 1
+      },
+      {
+        "id": "eml-blue",
+        "attributes": {
+          "warna": "Pastel Blue"
+        },
+        "price": 13500000,
+        "stock": 1
+      },
+      {
+        "id": "eml-pink",
+        "attributes": {
+          "warna": "Blush Pink"
+        },
+        "price": 13500000,
+        "stock": 1
+      }
+    ]
   }
 ]

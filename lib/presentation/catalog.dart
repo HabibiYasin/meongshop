@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/models.dart';
 import '../domain/catalog_query.dart';
+import '../domain/rules.dart';
 import '../state/shop_controller.dart';
 import 'common.dart';
 import 'account.dart';
@@ -177,6 +178,69 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
       maximum: maxPrice,
       inStock: inStock,
     ).apply(s.products);
+    final refreshButton = iconAction(
+      'catalog_refresh_button',
+      'Muat ulang katalog',
+      Icons.refresh,
+      load,
+    );
+    final searchField = target(
+      'catalog_search_input',
+      TextField(
+        controller: search,
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          hintText: widget.home ? 'Cari produk' : 'Cari sesuatu yang kamu suka',
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: search.text.isEmpty
+              ? null
+              : iconAction(
+                  'catalog_clear_search_button',
+                  'Hapus pencarian',
+                  Icons.close,
+                  () {
+                    search.clear();
+                    setState(() {});
+                  },
+                ),
+        ),
+      ),
+    );
+    final cartCount = s.cart.fold(0, (count, line) => count + line.quantity);
+    final homeHeader = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Image.asset(
+          'assets/images/Logo Full.png',
+          width: 156,
+          height: 52,
+          fit: BoxFit.contain,
+          semanticLabel: appName,
+          cacheWidth: 480,
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(child: searchField),
+            const SizedBox(width: 8),
+            target(
+              'nav_cart',
+              IconButton(
+                tooltip: 'Buka keranjang ($cartCount barang)',
+                onPressed: () {
+                  FocusScope.of(context).unfocus();
+                  open(context, const CartPage());
+                },
+                icon: Badge(
+                  label: Text('$cartCount'),
+                  child: const Icon(Icons.shopping_bag_outlined),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
     final body = loading
         ? const Center(child: CircularProgressIndicator())
         : error != null
@@ -199,164 +263,17 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                   sliver: SliverList.list(
                     children: [
-                      if (widget.home) ...[
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(9),
-                              decoration: BoxDecoration(
-                                color: accent,
-                                borderRadius: BorderRadius.circular(13),
-                              ),
-                              child: const Icon(
-                                Icons.shopping_bag_rounded,
-                                color: Colors.white,
-                                size: 24,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            const Expanded(
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    'meshop',
-                                    style: TextStyle(
-                                      fontSize: 28,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: -1,
-                                      color: ink,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFE2ECE5),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: const Text(
-                                'SANDBOX',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                  color: accent,
-                                  letterSpacing: 1,
-                                ),
-                              ),
-                            ),
-                          ],
+                      if (widget.home)
+                        homeHeader
+                      else ...[
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: refreshButton,
                         ),
-                        const SizedBox(height: 22),
-                        const Text(
-                          'Temukan hal kecil,\nuntuk hari yang lebih baik.',
-                          style: TextStyle(
-                            fontSize: 27,
-                            fontWeight: FontWeight.w800,
-                            height: 1.2,
-                            color: ink,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
+                        searchField,
+                        const SizedBox(height: 16),
                       ],
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: iconAction(
-                          'catalog_refresh_button',
-                          'Muat ulang katalog',
-                          Icons.refresh,
-                          load,
-                        ),
-                      ),
-                      target(
-                        'catalog_search_input',
-                        TextField(
-                          controller: search,
-                          onChanged: (_) => setState(() {}),
-                          decoration: InputDecoration(
-                            hintText: 'Cari sesuatu yang kamu suka',
-                            prefixIcon: const Icon(Icons.search),
-                            suffixIcon: search.text.isEmpty
-                                ? null
-                                : iconAction(
-                                    'catalog_clear_search_button',
-                                    'Hapus pencarian',
-                                    Icons.close,
-                                    () {
-                                      search.clear();
-                                      setState(() {});
-                                    },
-                                  ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
                       if (widget.home) ...[
-                        Container(
-                          padding: const EdgeInsets.all(22),
-                          decoration: BoxDecoration(
-                            color: ink,
-                            borderRadius: BorderRadius.circular(22),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'RUANG MENCOBA, BEBAS EKSPLORASI',
-                                style: TextStyle(
-                                  color: Color(0xFFA6D5BC),
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1.5,
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              const Text(
-                                'Belanja pertama,\ncerita baru.',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 27,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.15,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              const Text(
-                                'Coba voucher HEMAT10 • Diskon 10%\nMin. Rp50.000, maks. Rp30.000',
-                                style: TextStyle(
-                                  color: Color(0xFFD7E7DD),
-                                  height: 1.5,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              target(
-                                'banner_vouchers_button',
-                                TextButton(
-                                  onPressed: () =>
-                                      open(context, const VoucherPage()),
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: Colors.white,
-                                    padding: EdgeInsets.zero,
-                                  ),
-                                  child: const Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Flexible(child: Text('Jelajahi voucher')),
-                                      SizedBox(width: 8),
-                                      Icon(Icons.arrow_forward, size: 17),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
                         sectionTitle(context, 'Jelajahi kategori'),
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
@@ -524,7 +441,19 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
             ),
           );
     return widget.home
-        ? SafeArea(child: body)
+        ? SafeArea(
+            child: loading || error != null
+                ? Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                        child: homeHeader,
+                      ),
+                      Expanded(child: body),
+                    ],
+                  )
+                : body,
+          )
         : PageFrame(
             title: widget.storeId == null
                 ? 'Jelajahi produk'
@@ -625,47 +554,6 @@ class ProductCard extends StatelessWidget {
   }
 }
 
-class CategoryPage extends ConsumerWidget {
-  const CategoryPage({super.key});
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => PageFrame(
-    title: 'Temukan kategorimu',
-    child: ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        const Text(
-          'Barang kecil untuk kebutuhan sehari-hari.',
-          style: TextStyle(color: muted),
-        ),
-        const SizedBox(height: 20),
-        ...ref
-            .watch(shopProvider)
-            .categories
-            .map(
-              (c) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: target(
-                  'category_${c.id}_card',
-                  Surface(
-                    child: ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: CircleAvatar(
-                        backgroundColor: const Color(0xFFE1EEE7),
-                        child: Icon(categoryIcon(c.icon), color: accent),
-                      ),
-                      title: Text(c.name),
-                      trailing: const Icon(Icons.arrow_forward),
-                      onTap: () => open(context, CatalogPage(categoryId: c.id)),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-      ],
-    ),
-  );
-}
-
 class StorePage extends ConsumerWidget {
   final String id;
   const StorePage(this.id, {super.key});
@@ -730,6 +618,18 @@ class StorePage extends ConsumerWidget {
   }
 }
 
+String _productPriceRange(Product product) {
+  final lowest = CatalogQuery.startingPrice(product);
+  if (product.variants.length < 2) return rupiah(lowest);
+
+  final highest = product.variants
+      .map((v) => v.price)
+      .reduce((a, b) => a > b ? a : b);
+  return lowest == highest
+      ? rupiah(lowest)
+      : '${rupiah(lowest)}-${rupiah(highest)}';
+}
+
 class ProductPage extends ConsumerStatefulWidget {
   final String id;
   const ProductPage(this.id, {super.key});
@@ -738,8 +638,8 @@ class ProductPage extends ConsumerStatefulWidget {
 }
 
 class _ProductPageState extends ConsumerState<ProductPage> {
-  String? variant;
-  int quantity = 1;
+  bool updatingWishlist = false;
+  int galleryIndex = 0;
   final gallery = PageController();
   @override
   void dispose() {
@@ -747,13 +647,49 @@ class _ProductPageState extends ConsumerState<ProductPage> {
     super.dispose();
   }
 
+  void showGalleryPage(int index) {
+    if (gallery.hasClients) gallery.jumpToPage(index);
+  }
+
+  Future<void> toggleWishlist() async {
+    setState(() => updatingWishlist = true);
+    await perform(context, () async {
+      if (await ensureLogin(context, ref)) {
+        await controller(ref).wishlist(widget.id);
+      }
+    });
+    if (mounted) setState(() => updatingWishlist = false);
+  }
+
+  Future<void> openPurchaseSheet({required bool buyNow}) async {
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    final confirmed = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      enableDrag: false,
+      builder: (_) => _PurchaseSheet(productId: widget.id, buyNow: buyNow),
+    );
+    if (!mounted || confirmed != true) return;
+    if (buyNow) {
+      await open(context, const CheckoutPage());
+    } else {
+      toast(context, 'Ditambahkan ke keranjang.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final s = ref.watch(shopProvider),
-        p = s.product(widget.id),
-        v = p.variant(variant);
-    final price = v?.price ?? p.price, stock = v?.stock ?? p.stock;
+    final s = ref.watch(shopProvider), p = s.product(widget.id);
+    final stock = p.stock;
     final reviews = s.reviews.where((r) => r.productId == p.id).toList();
+    final saved = s.user?.wishlist.contains(p.id) ?? false;
+    const purchaseButtonStyle = ButtonStyle(
+      padding: WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      ),
+      minimumSize: WidgetStatePropertyAll(Size(0, 48)),
+    );
     return PageFrame(
       title: 'Detail produk',
       actions: [
@@ -764,6 +700,69 @@ class _ProductPageState extends ConsumerState<ProductPage> {
           () => open(context, const CartPage()),
         ),
       ],
+      bottomNavigationBar: Material(
+        color: Theme.of(context).colorScheme.surface,
+        elevation: 3,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: target(
+                      'product_${p.id}_add_cart_button',
+                      FilledButton(
+                        style: purchaseButtonStyle,
+                        onPressed: stock == 0
+                            ? null
+                            : () => openPurchaseSheet(buyNow: false),
+                        child: const Text(
+                          'Tambah keranjang',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: target(
+                      'product_${p.id}_buy_now_button',
+                      OutlinedButton(
+                        style: purchaseButtonStyle,
+                        onPressed: stock == 0
+                            ? null
+                            : () => openPurchaseSheet(buyNow: true),
+                        child: const Text(
+                          'Beli sekarang',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Center(
+                    child: target(
+                      'product_${p.id}_wishlist_button',
+                      IconButton.outlined(
+                        tooltip: saved
+                            ? 'Hapus dari wishlist'
+                            : 'Simpan ke wishlist',
+                        isSelected: saved,
+                        icon: const Icon(Icons.favorite_border),
+                        selectedIcon: const Icon(Icons.favorite),
+                        onPressed: updatingWishlist ? null : toggleWishlist,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -772,12 +771,16 @@ class _ProductPageState extends ConsumerState<ProductPage> {
             child: SizedBox(
               height: 280,
               child: PageView(
+                key: PageStorageKey('product_${p.id}_gallery'),
                 controller: gallery,
+                onPageChanged: (index) => setState(() => galleryIndex = index),
                 children:
                     (p.images.isEmpty
                             ? ['assets/images/placeholder.png']
                             : p.images)
-                        .map((image) => ProductImage(image))
+                        .map(
+                          (image) => ProductImage(image, fit: BoxFit.contain),
+                        )
                         .toList(),
               ),
             ),
@@ -790,14 +793,13 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                   'product_gallery_previous',
                   'Gambar sebelumnya',
                   Icons.chevron_left,
-                  () => gallery.previousPage(
-                    duration: Duration.zero,
-                    curve: Curves.linear,
-                  ),
+                  galleryIndex == 0
+                      ? null
+                      : () => showGalleryPage(galleryIndex - 1),
                 ),
                 Flexible(
                   child: Text(
-                    '${p.images.length} foto lokal',
+                    'Foto ${galleryIndex + 1} dari ${p.images.length}',
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -805,10 +807,9 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                   'product_gallery_next',
                   'Gambar berikutnya',
                   Icons.chevron_right,
-                  () => gallery.nextPage(
-                    duration: Duration.zero,
-                    curve: Curves.linear,
-                  ),
+                  galleryIndex >= p.images.length - 1
+                      ? null
+                      : () => showGalleryPage(galleryIndex + 1),
                 ),
               ],
             ),
@@ -832,7 +833,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
           target(
             'product_${p.id}_price',
             Text(
-              rupiah(price),
+              _productPriceRange(p),
               style: const TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.w800,
@@ -847,98 +848,6 @@ class _ProductPageState extends ConsumerState<ProductPage> {
               'Stok tersedia: $stock',
               style: TextStyle(color: stock == 0 ? Colors.red : muted),
             ),
-          ),
-          sectionTitle(context, 'Pilih varian'),
-          if (p.variants.isEmpty)
-            const Text('Standar • tanpa varian')
-          else
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: p.variants
-                  .map(
-                    (v) => target(
-                      'product_${p.id}_variant_${v.id}',
-                      ChoiceChip(
-                        label: Text(
-                          '${v.label} • ${rupiah(v.price)}${v.stock == 0 ? ' • habis' : ''}',
-                        ),
-                        selected: variant == v.id,
-                        onSelected: (_) => setState(() {
-                          variant = v.id;
-                          quantity = 1;
-                        }),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Jumlah',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
-              Quantity(
-                id: 'product_${p.id}_quantity',
-                value: quantity,
-                onChanged: (n) {
-                  if (n <= stock) {
-                    setState(() => quantity = n);
-                  } else {
-                    toast(context, 'Jumlah melebihi stok.');
-                  }
-                },
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 10,
-            children: [
-              ActionButton(
-                id: 'product_${p.id}_add_cart_button',
-                label: 'Tambah keranjang',
-                action: stock == 0
-                    ? null
-                    : () async {
-                        await controller(ref).addCart(p.id, variant, quantity);
-                        if (context.mounted) {
-                          toast(context, 'Ditambahkan ke keranjang.');
-                        }
-                      },
-              ),
-              ActionButton(
-                id: 'product_${p.id}_buy_now_button',
-                label: 'Beli sekarang',
-                outlined: true,
-                action: stock == 0
-                    ? null
-                    : () async {
-                        if (!await ensureLogin(context, ref)) return;
-                        await controller(ref).buyNow(p.id, variant, quantity);
-                        if (context.mounted) {
-                          await open(context, const CheckoutPage());
-                        }
-                      },
-              ),
-              ActionButton(
-                id: 'product_${p.id}_wishlist_button',
-                label: s.user?.wishlist.contains(p.id) == true
-                    ? 'Hapus wishlist'
-                    : 'Simpan wishlist',
-                outlined: true,
-                action: () async {
-                  if (await ensureLogin(context, ref)) {
-                    await controller(ref).wishlist(p.id);
-                  }
-                },
-              ),
-            ],
           ),
           sectionTitle(context, 'Cerita produknya'),
           Text(
@@ -995,14 +904,200 @@ class _ProductPageState extends ConsumerState<ProductPage> {
   }
 }
 
+class _PurchaseSheet extends ConsumerStatefulWidget {
+  final String productId;
+  final bool buyNow;
+  const _PurchaseSheet({required this.productId, required this.buyNow});
+
+  @override
+  ConsumerState<_PurchaseSheet> createState() => _PurchaseSheetState();
+}
+
+class _PurchaseSheetState extends ConsumerState<_PurchaseSheet> {
+  String? variantId, error;
+  int quantity = 1;
+  bool submitting = false;
+
+  Future<void> submit() async {
+    if (submitting) return;
+    setState(() {
+      submitting = true;
+      error = null;
+    });
+    try {
+      final product = ref.read(shopProvider).product(widget.productId);
+      Rules.line(product, variantId, quantity);
+      if (widget.buyNow) {
+        if (!await ensureLogin(context, ref)) return;
+        await controller(ref).buyNow(product.id, variantId, quantity);
+      } else {
+        await controller(ref).addCart(product.id, variantId, quantity);
+      }
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) setState(() => error = e.toString());
+    } finally {
+      if (mounted) setState(() => submitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ref.watch(shopProvider).product(widget.productId);
+    final variant = p.variant(variantId);
+    final stock = variant?.stock ?? p.stock;
+    final hasVariants = p.variants.isNotEmpty;
+    return PopScope(
+      canPop: !submitting,
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      widget.buyNow ? 'Beli sekarang' : 'Tambah keranjang',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  iconAction(
+                    'product_${p.id}_purchase_close_button',
+                    'Tutup pilihan produk',
+                    Icons.close,
+                    submitting ? null : () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+            ),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      variant == null
+                          ? _productPriceRange(p)
+                          : rupiah(variant.price),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: accent,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      'Stok tersedia: $stock',
+                      style: TextStyle(color: stock == 0 ? Colors.red : muted),
+                    ),
+                    if (hasVariants) ...[
+                      sectionTitle(context, 'Pilih varian'),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final option in p.variants)
+                            target(
+                              'product_${p.id}_variant_${option.id}',
+                              ChoiceChip(
+                                label: Text(
+                                  '${option.label} • ${rupiah(option.price)}${option.stock == 0 ? ' • habis' : ''}',
+                                ),
+                                selected: variantId == option.id,
+                                onSelected: submitting || option.stock == 0
+                                    ? null
+                                    : (_) => setState(() {
+                                        if (variantId != option.id) {
+                                          quantity = 1;
+                                        }
+                                        variantId = option.id;
+                                        error = null;
+                                      }),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Jumlah',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        Quantity(
+                          id: 'product_${p.id}_quantity',
+                          value: quantity,
+                          onChanged:
+                              submitting || (hasVariants && variant == null)
+                              ? null
+                              : (n) => setState(() {
+                                  if (n > stock) {
+                                    error = 'Jumlah melebihi stok.';
+                                  } else {
+                                    quantity = n;
+                                    error = null;
+                                  }
+                                }),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (error != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: target(
+                        'product_${p.id}_purchase_error',
+                        Text(
+                          error!,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
+                    ),
+                  target(
+                    'product_${p.id}_purchase_confirm_button',
+                    FilledButton(
+                      onPressed: submitting ? null : submit,
+                      child: Text(
+                        submitting
+                            ? 'Memproses…'
+                            : widget.buyNow
+                            ? 'Lanjut ke checkout'
+                            : 'Tambah ke keranjang',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class WishlistPage extends ConsumerWidget {
   const WishlistPage({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(shopProvider),
-        products = s.products
-            .where((p) => s.user?.wishlist.contains(p.id) == true)
-            .toList();
+    final products = ref.watch(shopProvider).wishlistProducts.toList();
     return PageFrame(
       title: 'Wishlist',
       child: products.isEmpty
@@ -1012,78 +1107,177 @@ class WishlistPage extends ConsumerWidget {
             )
           : ListView(
               padding: const EdgeInsets.all(20),
-              children: products
-                  .map(
-                    (p) => target(
-                      'wishlist_${p.id}_item',
-                      ListTile(
-                        title: Text(p.name),
-                        onTap: () => open(context, ProductPage(p.id)),
-                        trailing: iconAction(
-                          'wishlist_${p.id}_remove_button',
-                          'Hapus dari wishlist',
-                          Icons.favorite,
-                          () => perform(
-                            context,
-                            () => controller(ref).wishlist(p.id),
-                          ),
-                        ),
-                      ),
-                    ),
-                  )
-                  .toList(),
+              children: [for (final product in products) WishlistItem(product)],
             ),
     );
   }
 }
 
-class VoucherPage extends ConsumerWidget {
-  const VoucherPage({super.key});
+class WishlistItem extends ConsumerWidget {
+  final Product product;
+  const WishlistItem(this.product, {super.key});
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) => PageFrame(
-    title: 'Voucher demo',
-    child: ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        const Text(
-          'Satu voucher untuk setiap checkout. Masukkan kode saat checkout.',
+  Widget build(BuildContext context, WidgetRef ref) => target(
+    'wishlist_${product.id}_item',
+    ListTile(
+      leading: SizedBox.square(
+        dimension: 48,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: ProductImage(product.images.firstOrNull),
         ),
-        const SizedBox(height: 20),
-        ...ref
-            .watch(shopProvider)
-            .vouchers
-            .map(
-              (v) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Surface(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        v.code,
-                        style: const TextStyle(
-                          color: accent,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      Text(
-                        '${v.type == 'percent'
-                            ? 'Potongan ${v.value}%'
-                            : v.type == 'shipping'
-                            ? 'Gratis ongkir'
-                            : rupiah(v.value)} • Min. ${rupiah(v.minimum)}',
-                      ),
-                      Text(
-                        'Maks. ${v.maximum == null ? 'tanpa batas' : rupiah(v.maximum!)}\n${stamp(v.starts)} – ${stamp(v.ends)}',
-                        style: const TextStyle(color: muted, fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-      ],
+      ),
+      title: Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      onTap: () => open(context, ProductPage(product.id)),
+      trailing: iconAction(
+        'wishlist_${product.id}_remove_button',
+        'Hapus dari wishlist',
+        Icons.favorite,
+        () => perform(context, () => controller(ref).wishlist(product.id)),
+      ),
     ),
   );
+}
+
+class VoucherPage extends ConsumerWidget {
+  final String? addressId, shipping;
+  const VoucherPage({super.key}) : addressId = null, shipping = null;
+  const VoucherPage.forCheckout({
+    super.key,
+    required this.addressId,
+    required String this.shipping,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(shopProvider);
+    final service = shipping;
+    final choosing = service != null;
+    int? subtotal;
+    String? checkoutError;
+    if (service != null) {
+      final address = state.user?.addresses
+          .where((a) => a.id == addressId)
+          .firstOrNull;
+      if (address == null) {
+        checkoutError = 'Pilih alamat pengiriman di checkout.';
+      } else {
+        try {
+          subtotal = Quote.calculate(state, address, service, '').subtotal;
+        } on ShopException catch (e) {
+          checkoutError = e.message;
+        }
+      }
+    }
+
+    return PageFrame(
+      title: 'Voucher demo',
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text(
+            choosing
+                ? 'Pilih satu voucher untuk diterapkan ke checkout.'
+                : 'Masukkan kode atau pilih voucher saat checkout.',
+          ),
+          const SizedBox(height: 20),
+          for (final voucher in state.vouchers)
+            _VoucherCard(
+              voucher: voucher,
+              choosing: choosing,
+              reason:
+                  Rules.voucherUnavailableReason(
+                    voucher,
+                    now: state.lab.now,
+                    isVip: state.user?.isVip ?? false,
+                    subtotal: subtotal,
+                  ) ??
+                  checkoutError,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VoucherCard extends StatelessWidget {
+  final Voucher voucher;
+  final bool choosing;
+  final String? reason;
+  const _VoucherCard({
+    required this.voucher,
+    required this.choosing,
+    this.reason,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final unavailable = reason != null;
+    final selectable = choosing && !unavailable;
+    final discount = switch (voucher.type) {
+      'percent' => 'Potongan ${voucher.value}%',
+      'shipping' => 'Gratis ongkir',
+      _ => rupiah(voucher.value),
+    };
+    final foreground = unavailable ? const Color(0xFF626262) : ink;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Semantics(
+        identifier: 'voucher_${voucher.code}_card',
+        button: choosing,
+        enabled: choosing ? selectable : null,
+        child: Material(
+          color: unavailable ? const Color(0xFFEEEEEE) : Colors.white,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: Color(0xFFD9E3DD)),
+          ),
+          child: InkWell(
+            onTap: selectable
+                ? () => Navigator.pop(context, voucher.code)
+                : null,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    voucher.code,
+                    style: TextStyle(
+                      color: unavailable ? foreground : accent,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    '$discount • Min. ${rupiah(voucher.minimum)}',
+                    style: TextStyle(color: foreground),
+                  ),
+                  Text(
+                    'Maks. ${voucher.maximum == null ? 'tanpa batas' : rupiah(voucher.maximum!)}\n${stamp(voucher.starts)} – ${stamp(voucher.ends)}',
+                    style: TextStyle(
+                      color: unavailable ? foreground : muted,
+                      fontSize: 12,
+                    ),
+                  ),
+                  if (unavailable || voucher.vipOnly) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      reason ?? 'Khusus akun VIP',
+                      style: TextStyle(
+                        color: foreground,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

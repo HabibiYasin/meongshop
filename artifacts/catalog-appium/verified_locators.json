@@ -1,0 +1,392 @@
+{
+  "catalog_refresh_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "15_catalog_retry"
+  },
+  "catalog_search_input": {
+    "class": "android.widget.EditText",
+    "label": null,
+    "text": "",
+    "screen": "15_catalog_retry"
+  },
+  "banner_vouchers_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "15_catalog_retry"
+  },
+  "category_daily_button": {
+    "class": "android.view.View",
+    "label": "Keseharian",
+    "text": "",
+    "screen": "15_catalog_retry"
+  },
+  "category_tech_button": {
+    "class": "android.view.View",
+    "label": "Elektronik",
+    "text": "",
+    "screen": "15_catalog_retry"
+  },
+  "category_home_button": {
+    "class": "android.view.View",
+    "label": "Rumah",
+    "text": "",
+    "screen": "15_catalog_retry"
+  },
+  "category_style_button": {
+    "class": "android.view.View",
+    "label": "Gaya",
+    "text": "",
+    "screen": "15_catalog_retry"
+  },
+  "catalog_result_count": {
+    "class": "android.view.View",
+    "label": "8 produk",
+    "text": "",
+    "screen": "15_catalog_retry"
+  },
+  "catalog_sort_input": {
+    "class": "android.widget.Button",
+    "label": "Nama A–Z",
+    "text": "",
+    "screen": "15_catalog_retry"
+  },
+  "catalog_filter_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "15_catalog_retry"
+  },
+  "product_cjb_card": {
+    "class": "android.widget.ImageView",
+    "label": "DEMO\n7kilo - Jeanser Celana Jeans Baggy Unisex Wide Leg Denim Gombrong Washed Blue\nRp165.000\n36 tersedia",
+    "text": "",
+    "screen": "15_catalog_retry"
+  },
+  "product_sgb_card": {
+    "class": "android.widget.ImageView",
+    "label": "DEMO\n7kilo - Shoesana Sepatu Pantofel Pria Slip On Formal Hitam Glossy Sol Tebal\nRp220.000\n30 tersedia",
+    "text": "",
+    "screen": "15_catalog_retry"
+  },
+  "nav_home": {
+    "class": "android.widget.Button",
+    "label": "Beranda\nTab 1 dari 4",
+    "text": "",
+    "screen": "15_catalog_retry"
+  },
+  "nav_categories": {
+    "class": "android.widget.Button",
+    "label": "Kategori\nTab 2 dari 4",
+    "text": "",
+    "screen": "15_catalog_retry"
+  },
+  "nav_cart": {
+    "class": "android.widget.Button",
+    "label": "Keranjang\nTab 3 dari 4",
+    "text": "",
+    "screen": "15_catalog_retry"
+  },
+  "nav_account": {
+    "class": "android.widget.Button",
+    "label": "Akun\nTab 4 dari 4",
+    "text": "",
+    "screen": "15_catalog_retry"
+  },
+  "product_cart_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "03_required_variant"
+  },
+  "product_gallery_previous": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "03_required_variant"
+  },
+  "product_gallery_next": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "03_required_variant"
+  },
+  "product_hp_price": {
+    "class": "android.view.View",
+    "label": "Rp2.999.000",
+    "text": "",
+    "screen": "03_required_variant"
+  },
+  "product_hp_stock": {
+    "class": "android.view.View",
+    "label": "Stok tersedia: 10",
+    "text": "",
+    "screen": "03_required_variant"
+  },
+  "product_hp_variant_spnm-navy": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "03_required_variant"
+  },
+  "product_hp_variant_spnm-black": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "03_required_variant"
+  },
+  "product_hp_quantity_decrease": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "03_required_variant"
+  },
+  "product_hp_quantity": {
+    "class": "android.view.View",
+    "label": "1",
+    "text": "",
+    "screen": "03_required_variant"
+  },
+  "product_hp_quantity_increase": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "03_required_variant"
+  },
+  "product_hp_add_cart_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "03_required_variant"
+  },
+  "product_hp_buy_now_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "03_required_variant"
+  },
+  "product_hp_wishlist_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "03_required_variant"
+  },
+  "app_notice": {
+    "class": "android.view.View",
+    "label": "Lunas (simulasi)",
+    "text": "",
+    "screen": "09_paid"
+  },
+  "address_add_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "05_address"
+  },
+  "address_address-1_select_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "05_address"
+  },
+  "address_address-1_edit_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "05_address"
+  },
+  "address_address-1_delete_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "05_address"
+  },
+  "checkout_shipping_input": {
+    "class": "android.widget.Button",
+    "label": "Layanan pengiriman\nReguler • 2–4 hari simulasi",
+    "text": "",
+    "screen": "06_checkout"
+  },
+  "checkout_voucher_input": {
+    "class": "android.widget.EditText",
+    "label": null,
+    "text": "DEMO20",
+    "screen": "06_checkout"
+  },
+  "checkout_apply_voucher_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "06_checkout"
+  },
+  "checkout_remove_voucher_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "06_checkout"
+  },
+  "checkout_list_vouchers_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "06_checkout"
+  },
+  "checkout_active_voucher": {
+    "class": "android.view.View",
+    "label": "Kode aktif: DEMO20",
+    "text": "",
+    "screen": "06_checkout"
+  },
+  "checkout_payment_input": {
+    "class": "android.widget.Button",
+    "label": "Metode pembayaran",
+    "text": "",
+    "screen": "06_checkout"
+  },
+  "payment_method_bank_option": {
+    "class": "android.view.View",
+    "label": "Transfer bank • simulasi",
+    "text": "",
+    "screen": "06_checkout"
+  },
+  "checkout_final_total": {
+    "class": "android.view.View",
+    "label": "Total pembayaran\nRp5.996.000",
+    "text": "",
+    "screen": "06_checkout"
+  },
+  "checkout_submit_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "06_checkout"
+  },
+  "order_order-3_refresh_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "11_review_saved"
+  },
+  "order_order-3_fulfillment_status": {
+    "class": "android.view.View",
+    "label": "Selesai",
+    "text": "",
+    "screen": "11_review_saved"
+  },
+  "order_order-3_payment_status": {
+    "class": "android.view.View",
+    "label": "Lunas (simulasi)",
+    "text": "",
+    "screen": "11_review_saved"
+  },
+  "payment_next_result_input": {
+    "class": "android.widget.Button",
+    "label": "Hasil simulasi berikutnya",
+    "text": "",
+    "screen": "08_payment_failed"
+  },
+  "payment_result_success_option": {
+    "class": "android.view.View",
+    "label": "Berhasil",
+    "text": "",
+    "screen": "08_payment_failed"
+  },
+  "order_order-3_pay_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "08_payment_failed"
+  },
+  "order_order-3_cancel_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "09_paid"
+  },
+  "order_order-3_reorder_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "09_paid"
+  },
+  "order_order-3_hp_spnm-navy_review_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "10_completed"
+  },
+  "order_order-3_hp_spnm-navy_reviewed": {
+    "class": "android.view.View",
+    "label": "Ulasan tersimpan ✓",
+    "text": "",
+    "screen": "11_review_saved"
+  },
+  "orders_refresh_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "12_restart_history"
+  },
+  "orders_status_filter": {
+    "class": "android.widget.Button",
+    "label": "Status pesanan\nSemua status",
+    "text": "",
+    "screen": "12_restart_history"
+  },
+  "order_order-3_card": {
+    "class": "android.view.View",
+    "label": "Spizartel\nSelesai\nSpizartel - nomodel 3453 × 2\nLunas (simulasi)\nTotal\nRp5.996.000\norder-3 • 2026-11-19 15:49\nLihat detail →",
+    "text": "",
+    "screen": "12_restart_history"
+  },
+  "lab_active_config": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "Sesi: tamu\nDelay: 0 ms\nError sekali: tidak ada\nPembayaran berikutnya: success\nWaktu: 2026-11-19 15:52 (perangkat)\nAnimasi: nonaktif",
+    "screen": "17_reset_seed"
+  },
+  "lab_delay_input": {
+    "class": "android.widget.EditText",
+    "label": null,
+    "text": "0",
+    "screen": "17_reset_seed"
+  },
+  "lab_delay_save_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "17_reset_seed"
+  },
+  "lab_error_operation_input": {
+    "class": "android.widget.Button",
+    "label": "Operasi error sekali\ncatalog",
+    "text": "",
+    "screen": "17_reset_seed"
+  },
+  "lab_trigger_error_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "17_reset_seed"
+  },
+  "lab_clear_error_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "17_reset_seed"
+  },
+  "lab_payment_result_input": {
+    "class": "android.widget.Button",
+    "label": "Hasil simulasi\nsuccess",
+    "text": "",
+    "screen": "17_reset_seed"
+  },
+  "catalog_retry_button": {
+    "class": "android.view.View",
+    "label": null,
+    "text": "",
+    "screen": "14_catalog_error"
+  }
+}

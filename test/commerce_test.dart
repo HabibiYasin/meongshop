@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,9 @@ import 'package:meshop/data/local_repository.dart';
 import 'package:meshop/domain/models.dart';
 import 'package:meshop/domain/rules.dart';
 import 'package:meshop/domain/catalog_query.dart';
+
+import 'support/demo_seed.dart';
+
 import 'package:meshop/state/shop_controller.dart';
 
 void main() {
@@ -25,7 +29,10 @@ void main() {
     ),
   );
   setUp(() async {
-    repo = LocalRepository(await database(inMemoryDatabasePath));
+    repo = LocalRepository(
+      await database(inMemoryDatabasePath),
+      seed: loadDemoSeed,
+    );
     await repo.initialize();
     container = ProviderContainer(
       overrides: [repositoryProvider.overrideWithValue(repo)],
@@ -38,10 +45,10 @@ void main() {
   });
   ShopState state() => container.read(shopProvider);
   Future<void> ready() async {
-    await app.login('demo@meshop.test', 'Demo123!');
+    await app.login('normal@meshop.id', 'pass1234');
     await app.saveAddress(
       Address(
-        id: '',
+        id: state().user!.primaryAddress!,
         recipient: 'Penerima Demo',
         phone: '081234567890',
         city: 'Jakarta',
@@ -146,6 +153,57 @@ void main() {
       throwsA(isA<ShopException>()),
     );
   });
+  test(
+    'VIPBOSS dipulihkan untuk instalasi lama dan hanya berlaku untuk akun VIP',
+    () async {
+      await repo.transact(
+        (s) => s.vouchers.removeWhere((v) => v.code == 'VIPBOSS'),
+      );
+      expect(repo.current.vouchers.any((v) => v.code == 'VIPBOSS'), isFalse);
+      await repo.initialize();
+      await repo.initialize();
+      final vipVoucher = repo.current.vouchers.singleWhere(
+        (v) => v.code == 'VIPBOSS',
+      );
+      expect(vipVoucher.vipOnly, isTrue);
+      expect(
+        repo.current.vouchers.where((v) => v.code == 'DEMO20').single.value,
+        20000,
+      );
+
+      await ready();
+      await expectLater(
+        checkout(voucher: ' vipboss '),
+        throwsA(
+          isA<ShopException>().having(
+            (e) => e.message,
+            'pesan',
+            'Voucher ini khusus akun VIP.',
+          ),
+        ),
+      );
+      expect(state().orders, isEmpty);
+      expect(state().product('demo-bag').variant('sand')!.stock, 12);
+
+      await app.logout();
+      await app.login('vipnormal@meshop.id', 'pass1234');
+      await app.addCart('demo-bag', 'sand', 2);
+      await checkout(voucher: 'VIPBOSS');
+      final order = state().orders.single;
+      expect(order.voucherCode, 'VIPBOSS');
+      expect(order.discount, 35600);
+      expect(
+        Rules.discount(
+          vipVoucher,
+          1000000,
+          18000,
+          state().lab.now,
+          isVip: true,
+        ),
+        100000,
+      );
+    },
+  );
   test('varian sama digabung; varian berbeda terpisah', () async {
     await app.addCart('demo-bag', 'sand', 1);
     await app.addCart('demo-bag', 'sand', 2);
@@ -165,7 +223,7 @@ void main() {
       ),
       throwsA(isA<ShopException>()),
     );
-    await app.login('demo@meshop.test', 'Demo123!');
+    await app.login('normal@meshop.id', 'pass1234');
     await expectLater(
       app.checkout(
         requestId: 'b',
@@ -233,18 +291,96 @@ void main() {
     );
     expect(state().orders, isEmpty);
   });
+  test('Saldo didebit sekali untuk checkout banyak toko dan dikreditkan saat refund', () async {
+    await ready();
+    await app.addCart('demo-audio', null, 1);
+    final results = await Future.wait([
+      checkout(method: PaymentMethod.balance, voucher: 'DEMO20'),
+      checkout(method: PaymentMethod.balance, voucher: 'DEMO20'),
+    ]);
+    expect(results[0], results[1]);
+    final orders = state().orders;
+    expect(orders.length, 2);
+    expect(
+      orders.every(
+        (o) =>
+            o.payment == PaymentState.paid &&
+            o.status == Fulfillment.processing,
+      ),
+      isTrue,
+    );
+    expect(orders.fold(0, (total, o) => total + o.total), 435000);
+    expect(state().user!.balance, 9565000);
+
+    final returned = orders.firstWhere(
+      (o) => o.lines.single.productId == 'demo-bag',
+    );
+    final cancelled = orders.firstWhere((o) => o.id != returned.id);
+    await expectLater(
+      app.requestReturn(returned.id, ReturnReason.damaged),
+      throwsA(isA<ShopException>()),
+    );
+    await app.transition(returned.id, Fulfillment.shipped);
+    await app.transition(returned.id, Fulfillment.delivered);
+    await app.requestReturn(returned.id, ReturnReason.missing);
+    expect(state().user!.balance, 9565000);
+    expect(
+      state().orders.firstWhere((o) => o.id == returned.id).returnReason,
+      ReturnReason.missing,
+    );
+    await app.transition(returned.id, Fulfillment.returned);
+    expect(state().user!.balance, 9565000 + returned.total);
+    await expectLater(
+      app.transition(returned.id, Fulfillment.returned),
+      throwsA(isA<ShopException>()),
+    );
+    await app.transition(cancelled.id, Fulfillment.cancelled);
+    expect(state().user!.balance, 10000000);
+    expect(
+      state().orders.every((o) => o.payment == PaymentState.refunded),
+      isTrue,
+    );
+    expect(state().product('demo-bag').variant('sand')!.stock, 10);
+    await app.logout();
+    await app.login('vipnormal@meshop.id', 'pass1234');
+    expect(state().user!.balance, 100000000);
+  });
+
+  test('saldo kurang mempertahankan keranjang dan nol tetap tersimpan saat dibuka ulang', () async {
+    await ready();
+    await app.lab((s) => s.user!.balance = 0);
+    await expectLater(
+      checkout(method: PaymentMethod.balance),
+      throwsA(
+        isA<ShopException>().having(
+          (e) => e.message,
+          'pesan',
+          'Saldo tidak cukup.',
+        ),
+      ),
+    );
+    expect(state().orders, isEmpty);
+    expect(state().checkoutRequests, isEmpty);
+    expect(state().cart.single.quantity, 2);
+    expect(state().product('demo-bag').variant('sand')!.stock, 12);
+    await repo.initialize();
+    expect(repo.current.user!.balance, 0);
+  });
+
   test('gagal dan pending dapat retry tanpa pesanan baru', () async {
     await ready();
     final id = (await checkout()).single;
     await app.lab((s) => s.lab.nextPayment = PaymentResult.failed);
     await app.pay(id);
     expect(state().orders.single.payment, PaymentState.failed);
+    expect(state().orders.single.group, OrderGroup.unpaid);
     await app.lab((s) => s.lab.nextPayment = PaymentResult.pending);
     await app.pay(id);
     expect(state().orders.single.payment, PaymentState.pending);
     await app.pay(id);
     expect(state().orders.single.payment, PaymentState.paid);
     expect(state().orders.single.status, Fulfillment.processing);
+    expect(state().orders.single.group, OrderGroup.packing);
     expect(state().orders.length, 1);
     await expectLater(app.pay(id), throwsA(isA<ShopException>()));
     expect(state().product('demo-bag').variant('sand')!.stock, 10);
@@ -279,16 +415,28 @@ void main() {
     final id = (await checkout(method: PaymentMethod.cod)).single;
     expect(state().orders.single.status, Fulfillment.processing);
     expect(state().orders.single.payment, PaymentState.unpaid);
+    expect(state().orders.single.group, OrderGroup.shipping);
+    expect(state().orders.single.statusLabel, 'Diproses');
     await expectLater(
       app.transition(id, Fulfillment.completed),
       throwsA(isA<ShopException>()),
     );
+    await app.transition(id, Fulfillment.dispatching);
+    expect(state().orders.single.statusLabel, 'Diproses');
     await app.transition(id, Fulfillment.shipped);
+    expect(state().orders.single.group, OrderGroup.shipping);
     await expectLater(
       app.transition(id, Fulfillment.cancelled),
       throwsA(isA<ShopException>()),
     );
+    await app.transition(id, Fulfillment.delivered);
+    expect(state().orders.single.group, OrderGroup.shipping);
+    expect(state().orders.single.statusLabel, 'Sampai');
+    expect(state().orders.single.payment, PaymentState.unpaid);
+    expect(state().orders.single.reserved, isTrue);
     await app.transition(id, Fulfillment.completed);
+    expect(state().orders.single.group, OrderGroup.completed);
+    expect(state().orders.single.reserved, isFalse);
     expect(state().orders.single.payment, PaymentState.paid);
     await expectLater(
       app.transition(id, Fulfillment.shipped),
@@ -326,13 +474,11 @@ void main() {
     final id = (await checkout()).single;
     await app.addCart('demo-audio', null, 1);
     await app.logout();
-    await app.register(
-      'Akun Kedua',
-      'kedua@meshop.test',
-      'Password2',
-      'Password2',
-    );
-    expect(state().user!.addresses, isEmpty);
+    await app.login('vipnormal@meshop.id', 'pass1234');
+    expect(state().user!.isVip, isTrue);
+    final vipAddress = state().user!.addresses.single;
+    expect(vipAddress.city, 'Bandung');
+    expect(vipAddress.id, state().user!.primaryAddress);
     expect(state().user!.wishlist, isEmpty);
     expect(state().cart, isEmpty);
     expect(state().orders.where((o) => o.userId == state().user!.id), isEmpty);
@@ -342,30 +488,40 @@ void main() {
       throwsA(anything),
     );
     await app.logout();
-    await app.login('demo@meshop.test', 'Demo123!');
+    await app.login('normal@meshop.id', 'pass1234');
+    expect(state().user!.isVip, isFalse);
     expect(state().cart.single.productId, 'demo-audio');
     expect(state().user!.addresses.length, 1);
+    expect(state().user!.addresses.single.id, isNot(vipAddress.id));
     expect(state().user!.wishlist, ['demo-bag']);
   });
   test(
-    'registrasi menolak email duplikat, password dan konfirmasi invalid',
+    'login blocked menampilkan pesan khusus dan menjaga keranjang tamu',
     () async {
+      await app.addCart('demo-audio', null, 1);
       await expectLater(
-        app.register('U', 'invalid', 'abc12345', 'abc12345'),
-        throwsA(isA<ShopException>()),
+        app.login('blocked@meshop.id', 'wrong'),
+        throwsA(
+          isA<ShopException>().having(
+            (e) => e.toString(),
+            'pesan',
+            'Email atau password salah.',
+          ),
+        ),
       );
       await expectLater(
-        app.register('U', 'u@demo.test', 'abcdefgh', 'abcdefgh'),
-        throwsA(isA<ShopException>()),
+        app.login(' BLOCKED@meshop.id ', 'pass1234', transferGuest: true),
+        throwsA(
+          isA<ShopException>().having(
+            (e) => e.toString(),
+            'pesan',
+            'Akun ini diblokir.',
+          ),
+        ),
       );
-      await expectLater(
-        app.register('U', 'u@demo.test', 'Abcd1234', 'berbeda'),
-        throwsA(isA<ShopException>()),
-      );
-      await expectLater(
-        app.register('U', 'demo@meshop.test', 'Abcd1234', 'Abcd1234'),
-        throwsA(isA<ShopException>()),
-      );
+      expect(state().sessionId, isNull);
+      expect(state().guestCart.single.productId, 'demo-audio');
+      expect(state().users.singleWhere((u) => u.isBlocked).cart, isEmpty);
     },
   );
   test('ulasan dibatasi pesanan selesai dan mencegah duplikat', () async {
@@ -453,7 +609,7 @@ void main() {
       final reopened = LocalRepository(await database(file), seed: seed);
       await reopened.initialize();
       expect(seedLoads, 1);
-      expect(reopened.current.user!.email, 'demo@meshop.test');
+      expect(reopened.current.user!.email, 'normal@meshop.id');
       expect(reopened.current.cart.single.quantity, 2);
       expect(reopened.current.user!.wishlist, ['demo-bag']);
       expect(reopened.current.product('demo-audio').stock, 3);
@@ -466,6 +622,99 @@ void main() {
       expect(reopened.current.checkoutRequests, isNotEmpty);
       await reopened.db.close();
       await dir.delete(recursive: true);
+    },
+  );
+  test(
+    'migrasi akun menambahkan skenario login tanpa mereset data lama',
+    () async {
+      await ready();
+      final orderId = (await checkout()).single;
+      final legacy = {
+        ...state().toJson(),
+        'demoAddressesSeeded': false,
+        'users': [
+          {
+            ...state().user!.toJson(),
+            'balance': null,
+            'email': 'demo@meshop.test',
+            'name': 'Nama lama',
+            'salt': 'meshop-demo-v1',
+            'passwordHash': passwordDigest('Demo123!', 'meshop-demo-v1'),
+          },
+          {
+            'id': 'user-legacy',
+            'email': 'blocked@meshop.id',
+            'name': 'Akun lama',
+            'salt': 'salt-lama',
+            'passwordHash': passwordDigest('Password2', 'salt-lama'),
+          },
+        ],
+        'sessionId': 'user-legacy',
+        'lab': {...state().lab.toJson(), 'errorOperation': 'register'},
+      };
+      await repo.db.update('app_state', {'payload': jsonEncode(legacy)});
+
+      final upgraded = LocalRepository(
+        repo.db,
+        seed: () => throw StateError('Reseed'),
+      );
+      await upgraded.initialize();
+      final migrated = upgraded.current;
+      expect(migrated.sessionId, isNull);
+      expect(migrated.lab.errorOperation, isNull);
+      expect(migrated.users.singleWhere((u) => u.isBlocked).id, 'user-legacy');
+      final vip = migrated.users.singleWhere((u) => u.isVip);
+      expect(vip.email, 'vipnormal@meshop.id');
+      expect(vip.balance, 100000000);
+      expect(vip.addresses.single.id, vip.primaryAddress);
+      final normal = migrated.users.singleWhere(
+        (u) => u.email == 'normal@meshop.id',
+      );
+      expect(normal.id, 'demo-user');
+      expect(normal.name, 'Nama lama');
+      expect(normal.balance, 10000000);
+      expect(normal.addresses.single.detail, 'Jalan Pengujian 12');
+      expect(normal.passwordHash, passwordDigest('pass1234', normal.salt));
+      expect(migrated.orders.single.id, orderId);
+      expect(migrated.orders.single.userId, normal.id);
+
+      await upgraded.initialize();
+      expect(upgraded.current.toJson(), migrated.toJson());
+    },
+  );
+  test(
+    'alamat default migrasi sekali untuk akun lama yang belum punya alamat',
+    () async {
+      final legacy = state().clone()..demoAddressesSeeded = false;
+      for (final user in legacy.users) {
+        user.addresses.clear();
+        user.primaryAddress = null;
+      }
+      await repo.db.update('app_state', {
+        'payload': jsonEncode(legacy.toJson()),
+      });
+      await repo.initialize();
+
+      final normal = repo.current.users.singleWhere(
+        (u) => u.email == 'normal@meshop.id',
+      );
+      final vip = repo.current.users.singleWhere((u) => u.isVip);
+      expect(normal.primaryAddress, normal.addresses.single.id);
+      expect(vip.primaryAddress, vip.addresses.single.id);
+      expect(
+        repo.current.users.singleWhere((u) => u.isBlocked).addresses,
+        isEmpty,
+      );
+
+      await app.login('normal@meshop.id', 'pass1234');
+      await app.deleteAddress(normal.primaryAddress!);
+      await repo.initialize();
+      expect(repo.current.user!.addresses, isEmpty);
+      expect(repo.current.user!.primaryAddress, isNull);
+      expect(
+        repo.current.users.singleWhere((u) => u.isVip).addresses.single.id,
+        vip.primaryAddress,
+      );
     },
   );
 }

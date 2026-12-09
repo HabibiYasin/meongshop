@@ -10,13 +10,14 @@ import 'test_lab.dart';
 
 class OrdersPage extends ConsumerStatefulWidget {
   final String? checkoutId;
-  const OrdersPage({super.key, this.checkoutId});
+  final OrderGroup? initialGroup;
+  const OrdersPage({super.key, this.checkoutId, this.initialGroup});
   @override
   ConsumerState<OrdersPage> createState() => _OrdersPageState();
 }
 
 class _OrdersPageState extends ConsumerState<OrdersPage> {
-  Fulfillment? filter;
+  late OrderGroup? filter = widget.initialGroup;
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(shopProvider),
@@ -26,7 +27,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
                   o.userId == s.user?.id &&
                   (widget.checkoutId == null ||
                       o.checkoutId == widget.checkoutId) &&
-                  (filter == null || o.status == filter),
+                  (filter == null || o.group == filter),
             )
             .toList();
     return PageFrame(
@@ -46,7 +47,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
             child: target(
               'orders_status_filter',
               DropdownButtonFormField<String>(
-                initialValue: 'all',
+                initialValue: filter?.name ?? 'all',
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Status pesanan'),
                 items: [
@@ -54,17 +55,14 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
                     value: 'all',
                     child: Text('Semua status'),
                   ),
-                  ...Fulfillment.values.map(
-                    (v) => DropdownMenuItem(
-                      value: v.name,
-                      child: Text(fulfillmentLabel(v)),
-                    ),
+                  ...OrderGroup.values.map(
+                    (v) =>
+                        DropdownMenuItem(value: v.name, child: Text(v.label)),
                   ),
                 ],
                 onChanged: (v) => setState(
-                  () => filter = v == 'all'
-                      ? null
-                      : Fulfillment.values.byName(v!),
+                  () =>
+                      filter = v == 'all' ? null : OrderGroup.values.byName(v!),
                 ),
               ),
             ),
@@ -111,7 +109,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
                                             ),
                                           ),
                                           Text(
-                                            fulfillmentLabel(o.status),
+                                            o.statusLabel,
                                             style: const TextStyle(
                                               color: accent,
                                               fontWeight: FontWeight.w600,
@@ -172,6 +170,61 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
 class OrderPage extends ConsumerWidget {
   final String id;
   const OrderPage(this.id, {super.key});
+
+  Future<void> openReturnDialog(BuildContext context, WidgetRef ref) async {
+    ReturnReason? selected;
+    final reason = await showDialog<ReturnReason>(
+      context: context,
+      builder: (_) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Ajukan Pengembalian'),
+          content: SingleChildScrollView(
+            child: RadioGroup<ReturnReason>(
+              groupValue: selected,
+              onChanged: (value) => setDialogState(() => selected = value),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final reason in ReturnReason.values)
+                    target(
+                      'return_reason_${reason.name}_option',
+                      RadioListTile<ReturnReason>(
+                        contentPadding: EdgeInsets.zero,
+                        value: reason,
+                        title: Text(reason.label),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Batal'),
+            ),
+            target(
+              'return_submit_button',
+              FilledButton(
+                onPressed: selected == null
+                    ? null
+                    : () => Navigator.pop(context, selected),
+                child: const Text('Ajukan'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (reason != null && context.mounted) {
+      await perform(
+        context,
+        () => controller(ref).requestReturn(id, reason),
+        success: 'Pengajuan pengembalian dikirim.',
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(shopProvider),
@@ -207,7 +260,7 @@ class OrderPage extends ConsumerWidget {
                 target(
                   'order_${o.id}_fulfillment_status',
                   Text(
-                    fulfillmentLabel(o.status),
+                    o.statusLabel,
                     style: const TextStyle(
                       color: accent,
                       fontWeight: FontWeight.w800,
@@ -414,9 +467,21 @@ class OrderPage extends ConsumerWidget {
                   '${methodLabel(o.method)} • ${paymentLabel(o.payment)}',
                   style: const TextStyle(color: muted, fontSize: 12),
                 ),
+                if (o.payment == PaymentState.refunded &&
+                    o.method == PaymentMethod.balance)
+                  Text('${rupiah(o.total)} dikembalikan ke Saldo.'),
               ],
             ),
           ),
+          if (o.returnReason != null) ...[
+            sectionTitle(context, 'Pengembalian'),
+            Surface(
+              child: target(
+                'order_${o.id}_return_reason',
+                Text(o.returnReason!.label),
+              ),
+            ),
+          ],
           const SizedBox(height: 20),
           Wrap(
             spacing: 8,
@@ -440,12 +505,21 @@ class OrderPage extends ConsumerWidget {
                     }
                   },
                 ),
-              if (o.status == Fulfillment.shipped)
+              if (o.status == Fulfillment.shipped ||
+                  o.status == Fulfillment.delivered)
                 ActionButton(
                   id: 'order_${o.id}_complete_button',
                   label: 'Pesanan diterima',
                   action: () =>
                       controller(ref).transition(o.id, Fulfillment.completed),
+                ),
+              if (o.status == Fulfillment.delivered)
+                target(
+                  'order_${o.id}_return_button',
+                  OutlinedButton(
+                    onPressed: () => openReturnDialog(context, ref),
+                    child: const Text('Ajukan Pengembalian'),
+                  ),
                 ),
               ActionButton(
                 id: 'order_${o.id}_reorder_button',
@@ -462,13 +536,27 @@ class OrderPage extends ConsumerWidget {
                   }
                 },
               ),
-              if (demoMode && o.status == Fulfillment.processing)
+              if (demoMode &&
+                  (o.status == Fulfillment.processing ||
+                      o.status == Fulfillment.dispatching ||
+                      o.status == Fulfillment.shipped ||
+                      o.status == Fulfillment.returnRequested))
                 ActionButton(
                   id: 'order_${o.id}_lab_button',
-                  label: 'Simulasikan pengiriman di Test Lab',
+                  label: o.status == Fulfillment.returnRequested
+                      ? 'Simulasikan persetujuan di Test Lab'
+                      : 'Simulasikan pengiriman di Test Lab',
                   outlined: true,
                   action: () async {
-                    await open(context, TestLabPage(orderId: o.id));
+                    await open(
+                      context,
+                      TestLabPage(
+                        orderId: o.id,
+                        initialStatus: o.status == Fulfillment.returnRequested
+                            ? Fulfillment.returned
+                            : Fulfillment.shipped,
+                      ),
+                    );
                   },
                 ),
             ],

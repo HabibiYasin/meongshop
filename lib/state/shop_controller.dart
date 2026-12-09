@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/local_repository.dart';
@@ -68,59 +66,17 @@ class ShopController extends Notifier<ShopState> {
     String password, {
     bool transferGuest = false,
   }) => run('login', (s) {
-    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email.trim()) ||
+    final normalizedEmail = email.trim().toLowerCase();
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(normalizedEmail) ||
         password.isEmpty) {
       throw ShopException('Isi email yang valid dan password.');
     }
-    final u = s.users
-        .where((u) => u.email == email.trim().toLowerCase())
-        .firstOrNull;
+    final u = s.users.where((u) => u.email == normalizedEmail).firstOrNull;
     if (u == null || u.passwordHash != passwordDigest(password, u.salt)) {
       throw ShopException('Email atau password salah.');
     }
+    if (u.isBlocked) throw ShopException('Akun ini diblokir.');
     s.sessionId = u.id;
-    if (transferGuest) importGuest(s);
-  });
-  Future<void> register(
-    String name,
-    String email,
-    String password,
-    String confirmation, {
-    bool transferGuest = false,
-  }) => run('register', (s) {
-    email = email.trim().toLowerCase();
-    if (name.trim().isEmpty) throw ShopException('Nama wajib diisi.');
-    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
-      throw ShopException('Format email tidak valid.');
-    }
-    if (password.length < 8 ||
-        !RegExp('[0-9]').hasMatch(password) ||
-        !RegExp('[a-zA-Z]').hasMatch(password)) {
-      throw ShopException(
-        'Password minimal 8 karakter dengan huruf dan angka.',
-      );
-    }
-    if (password != confirmation) {
-      throw ShopException('Konfirmasi password tidak cocok.');
-    }
-    if (s.users.any((u) => u.email == email)) {
-      throw ShopException('Email sudah terdaftar secara lokal.');
-    }
-    final id = s.nextId('user');
-    final salt = List.generate(
-      16,
-      (_) => Random.secure().nextInt(256).toRadixString(16).padLeft(2, '0'),
-    ).join();
-    s.users.add(
-      LocalUser.fromJson({
-        'id': id,
-        'email': email,
-        'name': name.trim(),
-        'salt': salt,
-        'passwordHash': passwordDigest(password, salt),
-      }),
-    );
-    s.sessionId = id;
     if (transferGuest) importGuest(s);
   });
   Future<void> logout() => run('logout', (s) {
@@ -238,6 +194,11 @@ class ShopController extends Notifier<ShopState> {
         'Harga telah berubah. Periksa ringkasan terbaru lalu coba lagi.',
       );
     }
+    final usesBalance = method == PaymentMethod.balance;
+    if (usesBalance) {
+      if (u.balance < q.total) throw ShopException('Saldo tidak cukup.');
+      u.balance -= q.total;
+    }
     final stores = q.subtotals.keys.toList();
     final discounts = Rules.allocate(
       q.discount,
@@ -293,8 +254,12 @@ class ShopController extends Notifier<ShopState> {
               .add(const Duration(minutes: 30))
               .toIso8601String(),
           'method': method.name,
-          'status': method == PaymentMethod.cod ? 'processing' : 'unpaid',
-          'payment': 'unpaid',
+          'status': usesBalance || method == PaymentMethod.cod
+              ? Fulfillment.processing.name
+              : Fulfillment.unpaid.name,
+          'payment': usesBalance
+              ? PaymentState.paid.name
+              : PaymentState.unpaid.name,
           'reserved': true,
         }),
       );
@@ -306,7 +271,9 @@ class ShopController extends Notifier<ShopState> {
   Future<void> pay(String id) => run('payment', (s) {
     final u = requireUser(s),
         o = s.orders.firstWhere((o) => o.id == id && o.userId == u.id);
-    if (o.status != Fulfillment.unpaid || o.method == PaymentMethod.cod) {
+    if (o.status != Fulfillment.unpaid ||
+        o.method == PaymentMethod.cod ||
+        o.method == PaymentMethod.balance) {
       throw ShopException('Pesanan ini tidak dapat dibayar ulang.');
     }
     final result = s.lab.nextPayment;
@@ -325,15 +292,38 @@ class ShopController extends Notifier<ShopState> {
         o.status = Fulfillment.cancelled;
     }
   });
+  Future<void> requestReturn(String id, ReturnReason reason) =>
+      run('order', (s) {
+        final u = requireUser(s);
+        final order = s.orders
+            .where((o) => o.id == id && o.userId == u.id)
+            .firstOrNull;
+        if (order == null || order.status != Fulfillment.delivered) {
+          throw ShopException(
+            'Pengembalian hanya bisa diajukan untuk pesanan berstatus Sampai.',
+          );
+        }
+        order.returnReason = reason;
+        order.status = Fulfillment.returnRequested;
+      });
+
   Future<void> transition(String id, Fulfillment target) => run('order', (s) {
     final u = requireUser(s),
         o = s.orders.firstWhere((o) => o.id == id && o.userId == u.id);
     Rules.transition(o, target);
     if (target == Fulfillment.cancelled) {
       service.release(s, o);
-      o.payment = o.payment == PaymentState.paid
-          ? PaymentState.refunded
-          : PaymentState.cancelled;
+    }
+    if (target == Fulfillment.cancelled || target == Fulfillment.returned) {
+      if (o.payment == PaymentState.paid) {
+        if (o.method == PaymentMethod.balance) u.balance += o.total;
+        o.payment = PaymentState.refunded;
+      } else {
+        o.payment = PaymentState.cancelled;
+      }
+    }
+    if (target == Fulfillment.returned) {
+      o.reserved = false;
     }
     if (target == Fulfillment.completed) {
       o.reserved = false;
