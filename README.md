@@ -2,31 +2,13 @@
 
 <img src="assets/images/Logo%20Full.png" alt="Meongshop" width="240">
 
-Marketplace Android lokal untuk latihan manual testing dan Appium. Akun, produk,
+Marketplace Android lokal untuk latihan manual testing. Akun, produk,
 toko, pengiriman, dan pembayaran adalah **simulasi**. Tidak ada backend, Firebase,
 HTTP server, API eksternal, rekening sungguhan, atau transaksi nyata.
 
 Credit to **Habibi Yasin**.
 
-## QA Automation
-
-Suite Appium UiAutomator2 dan Cucumber.js menguji alur Android dari login
-sampai penyelesaian pesanan. Skenario Gherkin, step definitions, dan page objects
-ada di [suite Appium](test/appium/). Lihat [bukti eksekusi checkout](docs/qa-checkout.md)
-untuk mengikuti satu skenario dari langkah Gherkin sampai hasil pemeriksaannya.
-
-[Unduh APK demo v1.0.0](https://github.com/HabibiYasin/meongshop/releases/download/v1.0.0/meongshop-v1.0.0.apk)
-untuk mencoba aplikasi. Smoke test memakai APK uji **Meongshop Appium**. Setelah
-[server Appium dan APK uji siap](#appium-cucumber-di-android), jalankan dari root repo.
-
-```powershell
-Set-Location .\test\appium
-npm.cmd run test:smoke
-```
-
-Smoke test mencakup login akun Normal dan VIP, pencarian, validasi varian,
-dan checkout dengan voucher. Tes Flutter untuk logika bisnis, SQLite, dan widget
-dibahas di [bagian pengujian](#pengujian).
+[Unduh APK demo v1.0.0](https://github.com/HabibiYasin/meongshop/releases/download/v1.0.0/meongshop-v1.0.0.apk) untuk mencoba aplikasi.
 
 ## Jalankan dan build
 
@@ -116,10 +98,7 @@ lib/presentation/                Shell, katalog, akun, alamat, checkout,
 assets/seed/                     Empat file JSON yang dapat diganti
 assets/images/                   Ilustrasi dan fallback lokal
 test/                            Tes Flutter, fixture, dan helper
-test/appium/                     E2E Android dengan Appium dan Cucumber
-automation/appium_smoke.py       E2E UiAutomator2 via protokol W3C
-docs/automation.md               Setup dan locator automation
-artifacts/                       Log, screenshot, hierarchy native Android
+artifacts/                       Laporan dan log pengujian aplikasi
 ```
 
 SQLite `meshop_v1.db`, tabel `app_state`, menyimpan dokumen JSON model versi 1.
@@ -319,8 +298,6 @@ Reset sesi hanya logout, mempertahankan data/config.
 ## Pengujian
 
 Tes Flutter memeriksa aturan bisnis, penyimpanan SQLite, katalog, dan widget.
-Suite Android di `test/appium/` menjalankan skenario Gherkin berbahasa Indonesia
-dengan Cucumber.js dan Appium UiAutomator2.
 
 ### Tes Flutter
 
@@ -339,105 +316,23 @@ flutter test --reporter expanded
 flutter test test/catalog_seed_test.dart
 ```
 
-### Appium Cucumber di Android
-
-Cucumber membaca perilaku pengguna dari `test/appium/features/`. Step
-definitions di `steps/` memanggil aksi dan pemeriksaan UI di `pages/`.
-Locator memakai `resource-id` yang diekspor Flutter dari
-`Semantics(identifier: ...)`. Fixture membaca produk, varian, toko, dan voucher
-dari `assets/seed/` untuk memilih barang yang dapat dibeli dan menghitung total
-checkout yang diharapkan.
-
-| Skenario | Yang diperiksa |
-| --- | --- |
-| [Login](test/appium/features/login.feature) | Akun Normal dan VIP beserta saldo awal, akun terblokir, dan kata sandi salah |
-| [Katalog](test/appium/features/catalog.feature) | Hasil pencarian, pemulihan hasil kosong, galeri, pilihan varian wajib, dan jumlah di keranjang |
-| [Checkout](test/appium/features/checkout.feature) | Alamat, voucher, total, percobaan ulang pembayaran, penyelesaian pesanan, ulasan, dan riwayat setelah restart |
-| [Test Lab](test/appium/features/test-lab.feature) | Gangguan katalog satu kali, pemulihan melalui **Coba lagi**, delay, dan reset |
-
-Gunakan Flutter, Node.js 24 LTS, npm 10 atau lebih baru, JDK 17, Android SDK,
-dan emulator Android aktif. Suite mereset data APK uji **Meongshop Appium**
-(`id.meshop.meshop.appium`) sebelum setiap skenario. Jalankan satu proses tes
-per emulator.
-
-#### Terminal 1 · Jalankan server Appium
-
-Mulai dari root `Meshop`. Sesuaikan lokasi Android SDK dan JDK dengan instalasi
-di komputer Anda. Instalasi driver cukup sekali untuk direktori `APPIUM_HOME`.
-
-```powershell
-Set-Location .\test\appium
-npm.cmd ci
-
-$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.20.101-hotspot'
-$env:APPIUM_HOME = Join-Path (Get-Location) '.appium'
-
-npm.cmd run appium:setup
-npm.cmd run appium:doctor
-npm.cmd run appium
-```
-
-Server memakai `http://127.0.0.1:4725`. Biarkan terminal ini berjalan selama tes.
-
-#### Terminal 2 · Pasang APK uji dan jalankan tes
-
-Mulai dari root `Meshop` di terminal kedua. Pilih serial dari hasil
-`adb devices -l`. Bangun ulang APK saat sumber aplikasi atau seed berubah.
-
-```powershell
-$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-$adb = Join-Path $env:ANDROID_HOME 'platform-tools\adb.exe'
-& $adb devices -l
-$env:ANDROID_SERIAL = 'emulator-5554'
-
-$env:MESHOP_APPIUM_BUILD = 'true'
-try {
-    flutter build apk --debug --target-platform android-x64
-    if ($LASTEXITCODE -ne 0) { throw 'Build APK Meongshop Appium gagal.' }
-
-    & $adb -s $env:ANDROID_SERIAL install -r 'build/app/outputs/flutter-apk/app-debug.apk'
-    if ($LASTEXITCODE -ne 0) { throw 'Instalasi APK Meongshop Appium gagal.' }
-} finally {
-    Remove-Item Env:MESHOP_APPIUM_BUILD
-}
-```
-
-Gunakan `--target-platform android-arm64` untuk perangkat ARM64. Dari root
-`Meshop`, masuk ke folder runner dan pilih perintah sesuai pengujian yang dibutuhkan.
-
-```powershell
-Set-Location .\test\appium
-npm.cmd run test:dry              # Periksa Gherkin dan step definitions
-npm.cmd run test:smoke            # Jalankan lima skenario utama
-npm.cmd test                      # Jalankan semua skenario Appium
-npm.cmd test -- --tags '@checkout'  # Jalankan skenario checkout
-```
-
-Laporan hasil tersimpan di `test/appium/reports/cucumber.html` dan
-`test/appium/reports/cucumber.json`. Jika skenario gagal dan sesi perangkat
-tersedia, laporan melampirkan screenshot dan XML tampilan.
-
-## Verifikasi dan automation
+## Verifikasi
 
 Revisi **19 November 2026**: workbook pengguna sudah diimpor menjadi 8 produk,
 20 varian, 3 toko, dan 24 foto. **32 tes Flutter dan 4 tes importer lulus**;
 static analysis bersih; APK debug berhasil dibangun dan dipasang di emulator.
 Isi JSON dan checksum seluruh foto di dalam APK sesuai sumber. Galeri portrait
-memakai contain agar gambar terlihat utuh. Appium UiAutomator2 dengan katalog
-ini lulus sampai checkout Rp5.996.000, retry pembayaran, pengiriman, ulasan,
-persistensi setelah restart, error/retry katalog, dan reset Test Lab.
-Laporan: `artifacts/catalog-verification.json`, `artifacts/catalog-import.json`,
-dan `artifacts/catalog-appium/result.json`. Log: `artifacts/catalog-tests.log`,
-`catalog-import-tests.log`, `catalog-analyze.log`, dan `catalog-build.log`.
+memakai contain agar gambar terlihat utuh.
+Lihat laporan `artifacts/catalog-verification.json`, `artifacts/catalog-import.json`.
+Lihat log `artifacts/catalog-tests.log`, `catalog-import-tests.log`,
+`catalog-analyze.log`, dan `catalog-build.log`.
 Excel asli tidak ditulis ulang oleh importer; logo toko masih placeholder sesuai
 isian workbook. Nama/ukuran/harga/deskripsi dipertahankan dari baris DATA.
 
 Revisi **12 November 2026**: mendukung objek `store` langsung di JSON produk.
 **28 tes lulus**, static analysis bersih, dan APK debug berhasil dibangun.
 Log revisi ini: `artifacts/store-inline-tests.log`, `store-inline-analyze.log`,
-dan `store-inline-build.log`. Appium belum dijalankan ulang untuk revisi ini;
-hasil Appium dan checksum dalam laporan 11 November di bawah adalah historis.
+dan `store-inline-build.log`.
 
 ```powershell
 dart format lib --output none --set-exit-if-changed
@@ -451,24 +346,7 @@ dipasang di emulator. Tes SQLite disk menutup/membuka kembali database dan
 memeriksa sesi, cart, alamat, wishlist, pesanan/reservasi, request ID, serta seed
 tidak dimuat ulang. Checkout paralel, isolasi akun, voucher, stok dan transisi diuji.
 
-Appium **UiAutomator2 8.7.3 / Appium 3.9.0** berhasil menjalankan alur login
-(termasuk password salah), varian/kuantitas, cart, alamat, voucher invalid/valid,
-checkout, pembayaran gagal/retry berhasil, kirim, selesai, ulasan, restart dengan
-sesi/riwayat tetap ada. Semantics diuji pada hierarchy Android asli; input berupa
-`android.widget.EditText`, bukan hanya Flutter Key.
-
-Appium juga menguji konfigurasi delay Test Lab, error katalog sekali beserta
-retry, dan reset dengan konfirmasi yang mengembalikan sesi/config ke seed.
-
-Lihat [setup dan daftar locator](docs/automation.md), bukti XML/screenshot pada
-`artifacts/appium/`, laporan `artifacts/appium/result.json`, log
-`artifacts/flutter-test.log`, `flutter-analyze.log`, dan `build-debug.log`.
-
-Batas verifikasi: satu emulator, belum perangkat fisik/berbagai versi Android.
-E2E belanja memakai transfer satu toko; multi toko, COD, expiry, account isolation,
-cancel, perubahan harga, dan checkout paralel diuji di domain/repository.
-Belum audit TalkBack manual penuh. Manifest locator membedakan yang telah diamati
-atau dipakai dari pola tambahan yang hanya diimplementasikan.
+Lihat log `artifacts/flutter-test.log`, `flutter-analyze.log`, dan `build-debug.log`.
 
 ## Contoh skenario latihan
 

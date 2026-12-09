@@ -1,5 +1,5 @@
 ﻿name: meshop
-description: Marketplace lokal untuk latihan manual testing dan Appium.
+description: Marketplace lokal untuk latihan manual testing.
 publish_to: none
 version: 1.0.0+1
 environment:
