@@ -71,6 +71,9 @@ void main() {
     'foto dan logo katalog tersedia dalam asset bundle dengan nama persis',
     () async {
       final state = await loadSeed();
+      expect(state.store('7k').logo, 'assets/images/store-7kilo.png');
+      expect(state.store('esd').logo, 'assets/images/store-eatsand.png');
+      expect(state.store('spz').logo, 'assets/images/store-spizartel.png');
       final files = {
         'assets/images/placeholder.png',
         ...state.stores.map((s) => s.logo),
@@ -167,6 +170,25 @@ void main() {
         repo.current.product(line.productId).stock,
         expectedStocks[line.productId]! - 1,
       );
+
+      final savedWithOldLogo = repo.current.toJson();
+      final stores = objects(savedWithOldLogo['stores']);
+      stores.firstWhere((s) => s['id'] == 'spz')['logo'] =
+          'assets/images/placeholder.png';
+      stores.firstWhere((s) => s['id'] == '7k')['logo'] =
+          'assets/images/custom-logo.png';
+      savedWithOldLogo['stores'] = stores;
+      await db.update('app_state', {'payload': jsonEncode(savedWithOldLogo)});
+      await repo.initialize();
+      expect(
+        repo.current.store('spz').logo,
+        'assets/images/store-spizartel.png',
+      );
+      expect(repo.current.store('7k').logo, 'assets/images/custom-logo.png');
+      expect(repo.current.toJson()['orders'], savedWithOldLogo['orders']);
+      final persisted =
+          (await db.query('app_state')).single['payload'] as String;
+      expect(persisted, contains('assets/images/store-spizartel.png'));
     },
   );
 }

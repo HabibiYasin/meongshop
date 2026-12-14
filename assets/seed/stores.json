@@ -3,21 +3,21 @@
     "id": "spz",
     "name": "Spizartel",
     "description": "Toko pembuat barang elektronik",
-    "logo": "assets/images/placeholder.png",
+    "logo": "assets/images/store-spizartel.png",
     "city": "Depok"
   },
   {
     "id": "7k",
     "name": "7 Kilo",
     "description": "Toko pembuat baju",
-    "logo": "assets/images/placeholder.png",
+    "logo": "assets/images/store-7kilo.png",
     "city": "Jakarta Selatan"
   },
   {
     "id": "esd",
     "name": "Eatsand",
     "description": "Toko pembuat kendaraan",
-    "logo": "assets/images/placeholder.png",
+    "logo": "assets/images/store-eatsand.png",
     "city": "Banjarmasin"
   }
 ]

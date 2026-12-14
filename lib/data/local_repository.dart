@@ -131,7 +131,8 @@ class LocalRepository {
       final accountsChanged = _migrateDemoAccounts(saved, missingBalances);
       final vouchersChanged = await _migrateVipVoucher(saved);
       final stockChanged = await _migrateCatalogStock(saved);
-      if (accountsChanged || vouchersChanged || stockChanged) {
+      final logosChanged = await _migrateStoreLogos(saved);
+      if (accountsChanged || vouchersChanged || stockChanged || logosChanged) {
         await _save(saved);
       }
       current = saved;
@@ -140,6 +141,29 @@ class LocalRepository {
 
   Future<ShopState> _newState() async =>
       (await seed())..catalogStockUpdated = true;
+
+  Future<bool> _migrateStoreLogos(ShopState state) async {
+    const placeholder = 'assets/images/placeholder.png';
+    if (!state.stores.any((store) => store.logo == placeholder)) return false;
+    final bundledStores = objects(
+      jsonDecode(await rootBundle.loadString('assets/seed/stores.json')),
+    );
+    final logos = {
+      for (final store in bundledStores)
+        store['id'] as String: store['logo'] as String,
+    };
+    var changed = false;
+    for (var i = 0; i < state.stores.length; i++) {
+      final store = state.stores[i];
+      final logo = logos[store.id];
+      if (store.logo != placeholder || logo == null || logo == placeholder) {
+        continue;
+      }
+      state.stores[i] = Store.fromJson({...store.toJson(), 'logo': logo});
+      changed = true;
+    }
+    return changed;
+  }
 
   Future<bool> _migrateCatalogStock(ShopState state) async {
     if (state.catalogStockUpdated) return false;

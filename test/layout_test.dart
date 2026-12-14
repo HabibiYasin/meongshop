@@ -61,7 +61,11 @@ Future<void> reveal(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  late ShopState catalogSeed;
   late ShopState seed;
+  setUpAll(() async {
+    catalogSeed = await loadSeed();
+  });
   setUp(() async {
     seed = await loadDemoSeed();
     seed.sessionId = 'demo-user';
@@ -95,6 +99,73 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('etalase toko membatasi pencarian dan membuka foto produk', (
+    tester,
+  ) async {
+    seed = catalogSeed.clone();
+    await mount(tester, const StorePage('7k'));
+    final search = find.descendant(
+      of: byId('store_search_input'),
+      matching: find.byType(TextField),
+    );
+    expect(find.text('7 Kilo'), findsOneWidget);
+    expect(find.text('3 produk'), findsOneWidget);
+
+    await tester.enterText(search, 'Duneworm');
+    await tester.pumpAndSettle();
+    expect(find.text('0 produk'), findsOneWidget);
+    final empty = find.text('Produk tidak ditemukan');
+    await reveal(tester, empty);
+    await reveal(tester, byId('store_clear_search_button'), delta: -160);
+    await tester.tap(byId('store_clear_search_button'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 produk'), findsOneWidget);
+
+    await tester.enterText(search, '  striped KAOS  ');
+    await tester.pumpAndSettle();
+    expect(find.text('1 produk'), findsOneWidget);
+    final card = byId('store_product_stk_button');
+    await reveal(tester, card);
+    final photo = find.descendant(
+      of: card,
+      matching: find.byType(ProductImage),
+    );
+    expect(
+      tester.widget<ProductImage>(photo).path,
+      seed.product('stk').images.first,
+    );
+    await tester.tap(photo);
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductPage), findsOneWidget);
+    expect(tester.widget<ProductPage>(find.byType(ProductPage)).id, 'stk');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(search).controller!.text,
+      '  striped KAOS  ',
+    );
+  });
+
+  testWidgets('etalase toko dapat diurutkan berdasarkan harga', (tester) async {
+    seed = catalogSeed.clone();
+    await mount(tester, const StorePage('7k'));
+    final sort = find.descendant(
+      of: byId('store_sort_input'),
+      matching: find.byType(DropdownButton<String>),
+    );
+    Future<String> firstProductAfterSelecting(String label) async {
+      await tester.tap(sort);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+      final cards = tester.widgetList<ProductCard>(find.byType(ProductCard));
+      return cards.first.product.id;
+    }
+
+    expect(await firstProductAfterSelecting('Harga tertinggi'), 'sgb');
+    expect(await firstProductAfterSelecting('Harga terendah'), 'stk');
+  });
 
   testWidgets(
     'panah galeri mengganti foto dan mengikuti posisi setelah digeser',
@@ -316,7 +387,7 @@ void main() {
   testWidgets(
     'produk katalog pengguna dengan nama/varian panjang pada layar kecil',
     (tester) async {
-      seed = await loadSeed();
+      seed = catalogSeed.clone();
       seed.sessionId = 'demo-user';
       final product = seed.products.firstWhere(
         (p) => p.variants.any((v) => v.stock > 0),

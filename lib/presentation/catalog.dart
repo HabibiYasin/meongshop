@@ -9,6 +9,21 @@ import 'common.dart';
 import 'account.dart';
 import 'cart_checkout.dart';
 
+const _productSortOptions = [
+  DropdownMenuItem(
+    value: 'name',
+    child: Text('Nama A–Z', overflow: TextOverflow.ellipsis),
+  ),
+  DropdownMenuItem(
+    value: 'low',
+    child: Text('Harga terendah', overflow: TextOverflow.ellipsis),
+  ),
+  DropdownMenuItem(
+    value: 'high',
+    child: Text('Harga tertinggi', overflow: TextOverflow.ellipsis),
+  ),
+];
+
 class CatalogPage extends ConsumerStatefulWidget {
   final bool home;
   final String? categoryId, storeId;
@@ -350,20 +365,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                                 decoration: const InputDecoration(
                                   isDense: true,
                                 ),
-                                items: const [
-                                  DropdownMenuItem(
-                                    value: 'name',
-                                    child: Text('Nama A–Z'),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'low',
-                                    child: Text('Harga terendah'),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'high',
-                                    child: Text('Harga tertinggi'),
-                                  ),
-                                ],
+                                items: _productSortOptions,
                                 onChanged: (v) => setState(() => sort = v!),
                               ),
                             ),
@@ -413,26 +415,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                     ),
                   )
                 else
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    sliver: SliverLayoutBuilder(
-                      builder: (context, constraints) => SliverGrid.builder(
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: constraints.crossAxisExtent > 700
-                              ? 4
-                              : constraints.crossAxisExtent > 500
-                              ? 3
-                              : 2,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          mainAxisExtent: MediaQuery.textScalerOf(context)
-                              .scale(295),
-                        ),
-                        itemCount: products.length,
-                        itemBuilder: (context, i) => ProductCard(products[i]),
-                      ),
-                    ),
-                  ),
+                  _ProductGrid(products: products),
                 const SliverPadding(
                   padding: EdgeInsets.fromLTRB(20, 0, 20, 16),
                   sliver: SliverToBoxAdapter(child: SessionNotice()),
@@ -463,21 +446,58 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
   }
 }
 
+class _ProductGrid extends StatelessWidget {
+  final List<Product> products;
+  final bool storefront;
+  const _ProductGrid({required this.products, this.storefront = false});
+
+  @override
+  Widget build(BuildContext context) => SliverPadding(
+    padding: const EdgeInsets.symmetric(horizontal: 20),
+    sliver: SliverLayoutBuilder(
+      builder: (context, constraints) => SliverGrid.builder(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: constraints.crossAxisExtent > 700
+              ? 4
+              : constraints.crossAxisExtent > 500
+              ? 3
+              : 2,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          mainAxisExtent: MediaQuery.textScalerOf(context).scale(295),
+        ),
+        itemCount: products.length,
+        itemBuilder: (context, i) {
+          final product = products[i];
+          return ProductCard(
+            product,
+            targetId: storefront ? 'store_product_${product.id}_button' : null,
+          );
+        },
+      ),
+    ),
+  );
+}
+
 class ProductCard extends StatelessWidget {
   final Product product;
-  const ProductCard(this.product, {super.key});
+  final String? targetId;
+  const ProductCard(this.product, {super.key, this.targetId});
   @override
   Widget build(BuildContext context) {
     final p = product;
     final price = CatalogQuery.startingPrice(p);
     return target(
-      'product_${p.id}_card',
+      targetId ?? 'product_${p.id}_card',
       Material(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => open(context, ProductPage(p.id)),
+          onTap: () {
+            FocusScope.of(context).unfocus();
+            open(context, ProductPage(p.id));
+          },
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -554,64 +574,176 @@ class ProductCard extends StatelessWidget {
   }
 }
 
-class StorePage extends ConsumerWidget {
+class StorePage extends ConsumerStatefulWidget {
   final String id;
   const StorePage(this.id, {super.key});
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(shopProvider), store = s.store(id);
+  ConsumerState<StorePage> createState() => _StorePageState();
+}
+
+class _StorePageState extends ConsumerState<StorePage> {
+  final search = TextEditingController();
+  String sort = 'name';
+
+  @override
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(shopProvider);
+    final store = state.store(widget.id);
+    final products = CatalogQuery(
+      storeId: store.id,
+      search: search.text,
+      sort: sort,
+    ).apply(state.products);
     return PageFrame(
-      title: 'Tentang toko',
-      child: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Surface(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      title: 'Toko',
+      child: CustomScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+            sliver: SliverList.list(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: SizedBox(
-                    width: 70,
-                    height: 70,
-                    child: ProductImage(store.logo),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: ink,
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  store.name,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                Text(store.city, style: const TextStyle(color: muted)),
-                const SizedBox(height: 12),
-                Text(store.description),
-                const SessionNotice(),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          ActionButton(
-            id: 'store_${id}_products_button',
-            label: 'Lihat semua produk toko',
-            action: () async {
-              await open(context, CatalogPage(storeId: id));
-            },
-          ),
-          ...s.products
-              .where((p) => p.storeId == id)
-              .map(
-                (p) => Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: target(
-                    'store_product_${p.id}_button',
-                    ListTile(
-                      title: Text(p.name),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => open(context, ProductPage(p.id)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: SizedBox.square(
+                                dimension: 64,
+                                child: ColoredBox(
+                                  color: Colors.white,
+                                  child: ProductImage(
+                                    store.logo,
+                                    fit: BoxFit.contain,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    store.name,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    store.city,
+                                    style: const TextStyle(
+                                      color: Color(0xFFD7ECE0),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          store.description,
+                          style: const TextStyle(color: Color(0xFFD7ECE0)),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              ),
+                const SizedBox(height: 16),
+                target(
+                  'store_search_input',
+                  TextField(
+                    controller: search,
+                    textInputAction: TextInputAction.search,
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      hintText: 'Cari di toko',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: search.text.isEmpty
+                          ? null
+                          : iconAction(
+                              'store_clear_search_button',
+                              'Hapus pencarian toko',
+                              Icons.close,
+                              () {
+                                search.clear();
+                                setState(() {});
+                              },
+                            ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: target(
+                        'store_result_count',
+                        Text(
+                          '${products.length} produk',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 3,
+                      child: target(
+                        'store_sort_input',
+                        DropdownButton<String>(
+                          value: sort,
+                          isExpanded: true,
+                          underline: const SizedBox.shrink(),
+                          items: _productSortOptions,
+                          onChanged: (value) => setState(() => sort = value!),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          if (products.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: search.text.trim().isEmpty
+                  ? const EmptyState(
+                      'Toko ini belum punya produk',
+                      'Produk toko akan muncul di sini.',
+                    )
+                  : const EmptyState(
+                      'Produk tidak ditemukan',
+                      'Coba kata kunci lain atau hapus pencarian.',
+                      icon: Icons.search_off,
+                    ),
+            )
+          else
+            _ProductGrid(products: products, storefront: true),
+          const SliverPadding(padding: EdgeInsets.only(bottom: 20)),
         ],
       ),
     );
@@ -681,6 +813,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(shopProvider), p = s.product(widget.id);
+    final store = s.store(p.storeId);
     final stock = p.stock;
     final reviews = s.reviews.where((r) => r.productId == p.id).toList();
     final saved = s.user?.wishlist.contains(p.id) ?? false;
@@ -860,12 +993,15 @@ class _ProductPageState extends ConsumerState<ProductPage> {
             Surface(
               child: ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const CircleAvatar(
-                  backgroundColor: Color(0xFFE1EEE7),
-                  child: Icon(Icons.storefront, color: accent),
+                leading: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox.square(
+                    dimension: 44,
+                    child: ProductImage(store.logo, fit: BoxFit.contain),
+                  ),
                 ),
-                title: Text(s.store(p.storeId).name),
-                subtitle: Text(s.store(p.storeId).city),
+                title: Text(store.name),
+                subtitle: Text(store.city),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => open(context, StorePage(p.storeId)),
               ),
