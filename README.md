@@ -8,7 +8,7 @@ HTTP server, API eksternal, rekening sungguhan, atau transaksi nyata.
 
 Credit to **Habibi Yasin**.
 
-[Unduh APK demo v1.0.0](https://github.com/HabibiYasin/meongshop/releases/download/v1.0.0/meongshop-v1.0.0.apk) untuk mencoba aplikasi.
+[Unduh APK demo v1.1.0](https://github.com/HabibiYasin/meongshop/releases/download/v1.1.0/meongshop-v1.1.0.apk) untuk mencoba aplikasi.
 
 ## Jalankan dan build
 
